@@ -92,7 +92,7 @@
     "quantity_cart_limit_error": "You can have at most {{ quantity }} of this variant in your cart."
   },
   "navigation": {
-    "shop": "Shop",
+    "shop": "Shop All",
     "about": "About",
     "open_menu": "Open menu",
     "close_menu": "Close"
@@ -107,7 +107,7 @@
     "account": "Account"
   },
   "home": {
-    "title": "Studebaker Engineering",
+    "title": "MAFV",
     "description": "Sandbox mode",
     "shop": "Go to collections"
   }

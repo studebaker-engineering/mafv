@@ -45,7 +45,7 @@
     --space-7: 3rem;
     --space-8: 4rem;
     --storefront-inline-margin: var(--space-2);
-    --storefront-inline-padding: var(--space-6);
+    --storefront-inline-padding: var(--space-4);
     --page-margin: clamp(1rem, 4vw, 3rem);
     --reading-width: 100%;
     --section-space: clamp(2.5rem, 6vw, 5rem);

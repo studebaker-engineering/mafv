@@ -49,6 +49,7 @@
     "layout_direction": "Layout direction",
     "logo": "Logo",
     "menu": "Menu",
+    "shop_menu": "Footer menu for Shop links",
     "padding": "Padding",
     "page_margin": "Page margin",
     "page_width": "Page width",

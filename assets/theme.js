@@ -44,7 +44,7 @@ document.addEventListener("submit", (event) => {
 // Nonvisual marker for checking that the storefront script ran.
 document.documentElement.dataset.themeAssets = "loaded";
 
-const mobileHeader = window.matchMedia("(max-width: 40rem)");
+const mobileHeader = window.matchMedia("(max-width: 56rem)");
 
 /** @param {ParentNode} root */
 function initializeHeaderMenus(root) {
@@ -53,7 +53,9 @@ function initializeHeaderMenus(root) {
 
     const toggle = header.querySelector("[data-header-menu-toggle]");
     const drawer = header.querySelector("dialog");
-    const firstLink = header.querySelector(".header__menu a");
+    const fallbackLink = header.querySelector(".header__menu:not(.header__menu--desktop) a");
+    const desktopLink = header.querySelector(".header__menu--desktop a")
+      ?? header.querySelector(".header__menu a:not(.header__about), .header__about-menu a");
     if (!(toggle instanceof HTMLButtonElement) || !(drawer instanceof HTMLDialogElement)) continue;
     if (typeof drawer.showModal !== "function") continue;
 
@@ -65,13 +67,13 @@ function initializeHeaderMenus(root) {
       } catch {
         header.removeAttribute("data-menu-ready");
         toggle.hidden = true;
-        if (firstLink instanceof HTMLAnchorElement) firstLink.focus();
+        if (fallbackLink instanceof HTMLAnchorElement) fallbackLink.focus();
       }
     });
 
     drawer.addEventListener("close", () => {
       if (drawer.open) return;
-      const returnTarget = mobileHeader.matches ? toggle : firstLink;
+      const returnTarget = mobileHeader.matches ? toggle : desktopLink;
       if (returnTarget instanceof HTMLElement) returnTarget.focus({ preventScroll: true });
     });
 

@@ -8,6 +8,6 @@
 <a href="{{ shop_url | escape }}"{% if request.path == shop_url %} aria-current="page"{% endif %}>
   {{- 'navigation.shop' | t -}}
 </a>
-<a href="{{ about_url | escape }}"{% if request.path == about_url %} aria-current="page"{% endif %}>
+<a class="header__about" href="{{ about_url | escape }}"{% if request.path == about_url %} aria-current="page"{% endif %}>
   {{- 'navigation.about' | t -}}
 </a>
