@@ -74,14 +74,12 @@
     text-decoration: underline;
   }
 
-  :where(.collection-product__image,
-    .collection-card__image,
+  :where(.collection-card__image,
     .search-result__image) {
     aspect-ratio: 1;
   }
 
-  :is(.collection-product__image,
-    .collection-card__image,
+  :is(.collection-card__image,
     .search-result__image) img {
     width: 100%;
     height: 100%;
@@ -103,7 +101,7 @@
     letter-spacing: 0;
   }
 
-  :where(.collection-product__content, .collection-card__content) p {
+  :where(.collection-card__content) p {
     font-size: var(--text-small);
     color: var(--color-muted);
   }

@@ -3,13 +3,13 @@
   :root {
     --theme-assets-loaded: 1;
     /* Colors */
-    --color-background: #ffffff;
-    --color-surface: #ffffff;
+    --color-background: #fff;
+    --color-surface: #f6f6f6;
     --color-text: #2b2b2b;
     --color-muted: #666666;
     --color-border: #2b2b2b;
     --color-accent: #b3cf80;
-    --color-accent-2: #88c9ef;
+    --color-accent-2: #90bed8;
     --color-yellow: #ffe27a;
     --color-yellow-bold: #ffd700;
     --color-red: #ff4500;

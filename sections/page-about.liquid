@@ -1,7 +1,7 @@
 {% assign hero_image = section.settings.hero_image %}
 
-<article class="about-page print-grain">
-  <h1 class="about-page__title overprint-text">{{ page.title | escape }}</h1>
+<article class="about-page">
+  <h1 class="about-page__title text-overprint">{{ page.title | escape }}</h1>
 
   {% if hero_image != blank %}
     {{

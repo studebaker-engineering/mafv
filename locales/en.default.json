@@ -76,6 +76,7 @@
   "commerce": {
     "price": "Price",
     "price_range": "From {{ minimum }}",
+    "price_from": "From",
     "original_price": "Original price",
     "sale_price": "Sale price",
     "unit_price": "Unit price",

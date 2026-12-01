@@ -70,6 +70,20 @@
     row-gap: var(--space-6);
   }
 
+  .content-page,
+  .site-main--privacy-policy .shopify-policy__container {
+    /* Override Shopify's unlayered policy dimensions. */
+    width: min(80%, 65rem) !important;
+    max-width: none !important;
+    margin-inline: auto;
+    padding: var(--section-space) var(--page-margin) !important;
+  }
+
+  .content-page > .rte,
+  .site-main--privacy-policy .shopify-policy__body {
+    margin-block-start: var(--space-6);
+  }
+
   :is(.rte, .shopify-policy__body) {
     max-width: var(--reading-width);
   }
@@ -121,7 +135,10 @@
   padding: var(--section-space) 0;
 }
 
-.site-main .shopify-policy__title {
+.site-main:not(.site-main--privacy-policy) .shopify-policy__title {
   margin-block-end: var(--space-6);
+}
+
+.site-main .shopify-policy__title {
   text-align: start;
 }

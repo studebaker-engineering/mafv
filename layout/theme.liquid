@@ -24,7 +24,8 @@
     <a class="skip-link visually-hidden" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
     {% sections 'header-group' %}
 
-    <main id="MainContent" class="site-main" tabindex="-1">
+    {%- assign policy_handle = request.path | split: '/' | last -%}
+    <main id="MainContent" class="site-main{% if request.page_type == 'policy' and policy_handle == 'privacy-policy' %} site-main--privacy-policy{% endif %}" tabindex="-1">
       {{ content_for_layout }}
     </main>
 
