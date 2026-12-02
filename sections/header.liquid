@@ -1,74 +1,29 @@
 {% liquid
-  assign about_page = pages.about
-  assign about_links = ''
-  assign shop_menu = section.settings.shop_menu | default: linklists['shop']
+  # Manage header navigation in Shopify's menu with the handle 'shop'.
+  assign shop_menu = linklists.shop
   assign shop_links = shop_menu.links
   assign shop_title = 'navigation.shop' | t
-  if shop_menu == blank
-    assign footer_links = linklists.footer.links | default: linklists['footer-menu'].links
-    assign footer_shop = footer_links | where: 'handle', 'shop' | first
-    assign shop_links = footer_shop.links
-  else
-    assign shop_group = shop_links | where: 'handle', 'shop-all' | first
-    unless shop_group
-      assign shop_group = shop_links | where: 'handle', 'shop' | first
-    endunless
-    unless shop_group
-      assign shop_group = shop_links | where: 'url', '#' | first
-    endunless
-    if shop_group
-      assign shop_links = shop_group.links
-      assign shop_title = shop_group.title
-    endif
-  endif
-  assign has_shop_dropdown = false
-  if shop_links != blank
-    assign has_shop_dropdown = true
-  endif
-  assign has_desktop_menu = false
-  if shop_group or has_shop_dropdown
-    assign has_desktop_menu = true
-  endif
-  assign about_url = routes.root_url | append: '/pages/about' | replace: '//', '/'
-  if about_page != blank
-    assign about_url = about_page.url
+  assign shop_group = shop_links | where: 'handle', 'shop-all' | first
+  unless shop_group
+    assign shop_group = shop_links | where: 'handle', 'shop' | first
+  endunless
+  unless shop_group
+    assign shop_group = shop_links | where: 'url', '#' | first
+  endunless
+  if shop_group
+    assign shop_links = shop_group.links
+    assign shop_title = shop_group.title
   endif
 %}
 
-{% capture menu_links %}
-  {% for link in section.settings.menu.links %}
-    {% assign shop_link = shop_links | where: 'url', link.url | first %}
-    {% if shop_link %}
-      {% continue %}
-    {% endif %}
-    {% if has_shop_dropdown and link.url == routes.all_products_collection_url %}
-      {% continue %}
-    {% endif %}
-    {% capture menu_link %}
-      <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
-    {% endcapture %}
-    {% if link.url == about_url %}
-      {% assign about_links = about_links | append: menu_link %}
-    {% endif %}
-    {{ menu_link }}
-  {% else %}
-    {% render 'header-default-links', shop_url: routes.all_products_collection_url, about_url: about_url, has_shop_dropdown: has_shop_dropdown %}
-    {% capture about_links %}
-      <a href="{{ about_url | escape }}"{% if request.path == about_url %} aria-current="page"{% endif %}>{{ 'navigation.about' | t }}</a>
-    {% endcapture %}
-  {% endfor %}
-{% endcapture %}
-
 {% capture shop_dropdown %}
-  {% if has_shop_dropdown %}
+  {% if shop_links != blank %}
     <details class="header__shop">
       <summary class="header__shop-toggle">{{ shop_title | escape }}</summary>
       <div class="header__shop-pane">
         <div class="header__shop-links">
           {% for link in shop_links %}
-            <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>
-              {{- link.title | escape -}}
-            </a>
+            {% render 'header-link', url: link.url, title: link.title, current: link.current %}
           {% endfor %}
         </div>
       </div>
@@ -76,51 +31,41 @@
   {% endif %}
 {% endcapture %}
 
-{% capture managed_menu %}
+{% comment %} Keep the Shop dropdown in its position in the Shop menu. {% endcomment %}
+{% capture navigation %}
   {% if shop_group %}
     {% for link in shop_menu.links %}
       {% if link.handle == shop_group.handle %}
         {{ shop_dropdown }}
       {% else %}
-        <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {% render 'header-link', url: link.url, title: link.title, current: link.current %}
       {% endif %}
     {% endfor %}
+  {% else %}
+    {{ shop_dropdown }}
   {% endif %}
 {% endcapture %}
 
-{% liquid
-  if shop_group
-    assign mobile_menu = managed_menu
-    assign desktop_menu = managed_menu
-  else
-    assign mobile_menu = shop_dropdown | append: menu_links
-    assign desktop_menu = shop_dropdown | append: about_links
-  endif
-%}
-
 <header class="site-header" data-site-header>
-  <button
-    class="header__menu-toggle"
-    type="button"
-    aria-label="{{ 'navigation.open_menu' | t | escape }}"
-    aria-haspopup="dialog"
-    aria-controls="HeaderMenu-{{ section.id }}"
-    data-header-menu-toggle
-    hidden
-  >
-    {{ 'icon-menu.svg' | inline_asset_content }}
-  </button>
+  {% if navigation != blank %}
+    <button
+      class="header__menu-toggle"
+      type="button"
+      aria-label="{{ 'navigation.open_menu' | t | escape }}"
+      aria-haspopup="dialog"
+      aria-controls="HeaderMenu-{{ section.id }}"
+      data-header-menu-toggle
+      hidden
+    >
+      {{ 'icon-menu.svg' | inline_asset_content }}
+    </button>
 
-  <nav
-    class="header__menu{% if has_desktop_menu %} header__menu--mobile{% endif %}"
-    aria-label="{{ 'accessibility.main_navigation' | t | escape }}"
-  >
-    {{ mobile_menu }}
-  </nav>
+    <nav class="header__menu header__menu--mobile" aria-label="{{ 'accessibility.main_navigation' | t | escape }}">
+      {{ navigation }}
+    </nav>
 
-  {% if has_desktop_menu %}
     <nav class="header__menu header__menu--desktop" aria-label="{{ 'accessibility.main_navigation' | t | escape }}">
-      {{ desktop_menu }}
+      {{ navigation }}
     </nav>
   {% endif %}
 
@@ -137,26 +82,34 @@
   </a>
 
   <div class="header__actions">
-    <a class="header__cart" href="{{ routes.cart_url }}" aria-label="{{ 'cart.title' | t | escape }}">
+    <a
+      class="header__cart"
+      href="{{ routes.cart_url }}"
+      aria-label="{{ 'cart.title' | t | escape }}"
+      {% if request.page_type == 'cart' %}
+        aria-current="page"
+      {% endif %}
+    >
       <span class="header__cart-label">
         {{- 'cart.title' | t -}}
-        <sup class="header__cart-count">{{ cart.item_count }}</sup>
+        <span class="header__cart-count">{{ cart.item_count }}</span>
       </span>
-      {% comment %} {{ 'icon-cart.svg' | inline_asset_content }} {% endcomment %}
     </a>
   </div>
 
-  <dialog id="HeaderMenu-{{ section.id }}" class="header__drawer" aria-labelledby="HeaderMenuTitle-{{ section.id }}">
-    <div class="header__drawer-top">
-      <h2 id="HeaderMenuTitle-{{ section.id }}">{{ 'accessibility.main_navigation' | t }}</h2>
-      <form method="dialog">
-        <button type="submit" autofocus>{{ 'navigation.close_menu' | t }}</button>
-      </form>
-    </div>
-    <nav class="header__drawer-links" aria-labelledby="HeaderMenuTitle-{{ section.id }}">
-      {{ mobile_menu }}
-    </nav>
-  </dialog>
+  {% if navigation != blank %}
+    <dialog id="HeaderMenu-{{ section.id }}" class="header__drawer" aria-labelledby="HeaderMenuTitle-{{ section.id }}">
+      <div class="header__drawer-top">
+        <h2 id="HeaderMenuTitle-{{ section.id }}">{{ 'accessibility.main_navigation' | t }}</h2>
+        <form method="dialog">
+          <button type="submit" autofocus>{{ 'navigation.close_menu' | t }}</button>
+        </form>
+      </div>
+      <nav class="header__drawer-links" aria-labelledby="HeaderMenuTitle-{{ section.id }}">
+        {{ navigation }}
+      </nav>
+    </dialog>
+  {% endif %}
 </header>
 
 {% stylesheet %}
@@ -176,9 +129,11 @@
       text-decoration: none;
     }
 
-    .site-header a:hover,
-    .site-header a[aria-current='page'] {
+    .site-header a:where(:not(.header__cart)):is(:hover, [aria-current='page']),
+    .header__shop-toggle:hover,
+    .header__shop[open] > .header__shop-toggle {
       text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
 
     .header__brand,
@@ -196,11 +151,9 @@
     .header__shop-toggle,
     .header__cart {
       color: var(--color-border);
-      -webkit-text-stroke: 2px var(--color-border);
-      background-color: var(--color-border);
       height: 2rem;
       padding: 1.25rem 1rem;
-      border: 2px dashed var(--color-border);
+      border: 2px solid transparent;
     }
 
     .header__brand {
@@ -239,11 +192,6 @@
       display: none;
     }
 
-    .header__shop-toggle:hover,
-    .header__shop[open] > .header__shop-toggle {
-      text-decoration: underline;
-    }
-
     .header__shop-links {
       display: grid;
       gap: var(--space-1);
@@ -268,6 +216,12 @@
       background: transparent;
     }
 
+    .header__menu-toggle svg {
+      flex: none;
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
     .header__actions {
       grid-row: 1;
       grid-column: 3;
@@ -277,92 +231,18 @@
       gap: var(--space-3);
     }
 
-    @media (width > 56rem) {
-      .header__menu--desktop {
-        --header-menu-background: #f0f0f0;
-        --header-menu-radius: 0.625rem;
-        --header-menu-padding: var(--space-1);
-        display: flex;
-        position: relative;
-        z-index: 2;
-        justify-self: start;
-        gap: var(--space-2);
-        align-items: flex-start;
-        padding: var(--header-menu-padding);
-        padding-block-end: 0;
-        border-radius: var(--header-menu-radius);
-        background: var(--header-menu-background);
-      }
-
-      .header__menu--desktop .header__shop {
-        padding-block-end: var(--header-menu-padding);
-      }
-
-      .header__menu--desktop:has(.header__shop[open]) {
-        border-end-start-radius: 0;
-        border-end-end-radius: 0;
-      }
-
-      .header__menu--desktop > a,
-      .header__menu--desktop .header__shop-toggle,
-      .header__menu--desktop .header__shop-links a {
-        min-block-size: var(--control-height);
-        height: auto;
-        padding: var(--space-1) var(--space-4);
-        border: 0;
-        border-radius: 0.5rem;
-        background: transparent;
-      }
-
-      .header__menu--desktop > a,
-      .header__menu--desktop .header__shop-toggle {
-        text-transform: uppercase;
-      }
-
-      .header__menu--desktop .header__shop-toggle:hover,
-      .header__menu--desktop .header__shop[open] > .header__shop-toggle {
-        background: var(--color-accent);
-        text-decoration: none;
-      }
-
-      .header__menu--desktop .header__shop-pane {
-        position: absolute;
-        inset-block-start: 100%;
-        inset-inline-start: 0;
-        inline-size: 100%;
-      }
-
-      .header__menu--desktop .header__shop-links {
-        gap: 0;
-        padding: var(--space-4) var(--space-1) var(--space-3);
-        border-end-start-radius: var(--header-menu-radius);
-        border-end-end-radius: var(--header-menu-radius);
-        background: var(--header-menu-background);
-      }
-
-      .header__menu--desktop .header__shop-links a {
-        min-block-size: var(--space-6);
-        padding-block: 0;
-      }
-
-      .header__menu--mobile {
-        display: none;
-      }
-    }
-
     .header__cart {
       justify-content: center;
       gap: var(--space-2);
     }
 
     .header__cart-label {
-      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
     }
 
     .header__cart-count {
-      position: absolute;
-      inset-block-start: -0.8em;
-      inset-inline-start: calc(100% + 0.35em);
       display: grid;
       place-items: center;
       min-inline-size: 1.6em;
@@ -377,13 +257,7 @@
       border: 2px dashed var(--color-border);
     }
 
-    .header__menu-toggle svg,
-    .header__cart svg {
-      flex: none;
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-
+    /* Scroll lock applies to the page while the drawer is open. */
     html:has(.header__drawer[open]),
     body:has(.header__drawer[open]) {
       overflow: hidden;
@@ -442,6 +316,93 @@
       padding-top: var(--space-3);
     }
 
+    @media (width > 56rem) {
+      .site-header {
+        --header-menu-background: #f0f0f0;
+        --header-menu-radius: 0.625rem;
+        --header-menu-padding: var(--space-1);
+      }
+
+      .header__menu--desktop,
+      .header__actions {
+        padding: var(--header-menu-padding);
+        border-radius: var(--header-menu-radius);
+        background: var(--header-menu-background);
+      }
+
+      .header__menu--desktop {
+        display: flex;
+        position: relative;
+        z-index: 2;
+        justify-self: start;
+        gap: var(--header-menu-padding);
+        align-items: flex-start;
+        padding-block-end: 0;
+      }
+
+      /* Keep the hover area connected to the dropdown pane. */
+      .header__menu--desktop .header__shop {
+        padding-block-end: var(--header-menu-padding);
+      }
+
+      .header__menu--desktop:has(.header__shop[open]) {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+      }
+
+      .header__menu--desktop > a,
+      .header__menu--desktop .header__shop-toggle,
+      .header__menu--desktop .header__shop-links a,
+      .header__cart {
+        min-block-size: var(--control-height);
+        height: auto;
+        padding: var(--space-1) var(--space-4);
+        border: 0;
+        border-radius: 0.5rem;
+        background: transparent;
+      }
+
+      .header__menu--desktop > a,
+      .header__menu--desktop .header__shop-toggle,
+      .header__cart {
+        text-transform: uppercase;
+        transition: background-color var(--transition-duration);
+      }
+
+      .header__menu--desktop > a:hover,
+      .header__menu--desktop a[aria-current='page'],
+      .header__menu--desktop .header__shop-toggle:hover,
+      .header__menu--desktop .header__shop:is([open], :has(a[aria-current='page'])) > .header__shop-toggle,
+      .header__cart:is(:hover, [aria-current='page']) {
+        background-color: var(--color-accent);
+        text-decoration: none;
+      }
+
+      .header__menu--desktop .header__shop-pane {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 0;
+        inline-size: 100%;
+      }
+
+      .header__menu--desktop .header__shop-links {
+        gap: 0;
+        padding: var(--space-4) var(--space-1) var(--space-3);
+        border-end-start-radius: var(--header-menu-radius);
+        border-end-end-radius: var(--header-menu-radius);
+        background: var(--header-menu-background);
+      }
+
+      .header__menu--desktop .header__shop-links a {
+        min-block-size: var(--space-6);
+        padding-block: 0;
+      }
+
+      .header__menu--mobile {
+        display: none;
+      }
+    }
+
     @media (max-width: 56rem) {
       .site-header {
         --header-logo-width: 20rem;
@@ -452,6 +413,7 @@
         grid-column: 1 / -1;
       }
 
+      /* Keep the inline navigation available until the drawer is ready. */
       [data-menu-ready] .header__menu {
         display: none;
       }
@@ -465,18 +427,6 @@
 
 {% schema %}
 {
-  "name": "t:general.header",
-  "settings": [
-    {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:labels.menu"
-    },
-    {
-      "type": "link_list",
-      "id": "shop_menu",
-      "label": "t:labels.shop_menu"
-    }
-  ]
+  "name": "t:general.header"
 }
 {% endschema %}

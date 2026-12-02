@@ -96,6 +96,7 @@ function initializeHeaderMenus(root) {
         shopMenu.open = true;
         wipe.onfinish = () => {
           if (expanded) return;
+          // Keep the pane visible until the closing animation ends.
           shopMenu.open = false;
           wipe?.cancel();
           wipe = undefined;

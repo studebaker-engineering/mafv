@@ -1,0 +1,9 @@
+{% doc %}
+  Renders a header navigation link with its current-page state.
+
+  @param {string} url - Link destination
+  @param {string} title - Link label
+  @param {boolean} current - Whether the link points to the current page
+{% enddoc %}
+
+<a href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a>
