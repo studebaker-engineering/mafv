@@ -3,11 +3,14 @@
 
   @param {string} shop_url - The all-products URL
   @param {string} about_url - The About page URL
+  @param {boolean} [has_shop_dropdown] - Whether the header already renders a Shop dropdown
 {% enddoc %}
 
-<a href="{{ shop_url | escape }}"{% if request.path == shop_url %} aria-current="page"{% endif %}>
-  {{- 'navigation.shop' | t -}}
-</a>
-<a class="header__about" href="{{ about_url | escape }}"{% if request.path == about_url %} aria-current="page"{% endif %}>
+{% unless has_shop_dropdown %}
+  <a href="{{ shop_url | escape }}"{% if request.path == shop_url %} aria-current="page"{% endif %}>
+    {{- 'navigation.shop' | t -}}
+  </a>
+{% endunless %}
+<a href="{{ about_url | escape }}"{% if request.path == about_url %} aria-current="page"{% endif %}>
   {{- 'navigation.about' | t -}}
 </a>

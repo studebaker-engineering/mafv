@@ -7,7 +7,7 @@
 
 <section class="collection-section">
   <header class="collection-header">
-    <h1 class="collection-title">{{ collection.title | escape }}</h1>
+    <h1 class="collection-title text-overprint">{{ collection.title | escape }}</h1>
     {% if collection.description != blank %}
       <div class="collection-description text-overprint">{{ collection.description }}</div>
     {% endif %}
@@ -90,7 +90,7 @@
   @layer sections {
     .collection-section {
       display: grid;
-      gap: var(--space-3);
+      gap: var(--space-1);
       padding: 0.5rem 1.5rem 5rem;
     }
 
@@ -101,9 +101,7 @@
     }
 
     .collection-title {
-      font-size: 3.25rem;
-      -webkit-text-stroke: 10px var(--color-accent-2);
-      paint-order: stroke fill;
+      font-size: 4rem;
       margin-bottom: 0.5rem;
       margin-left: 0.5rem;
     }
@@ -112,7 +110,7 @@
       border: 2px dashed var(--color-border);
       width: fit-content;
       height: fit-content;
-      padding: 0 0.5rem;
+      padding: 0 var(--space-2);
       background-color: var(--color-background);
     }
 
@@ -132,7 +130,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: var(--space-2);
-      padding-top: var(--space-2);
+      padding: var(--space-2);
       text-align: left;
     }
 
@@ -165,7 +163,7 @@
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       aspect-ratio: 4 / 5;
-      background-color: var(--color-surface);
+      /* background-color: var(--color-surface); */
     }
 
     .collection-product__image-link,
@@ -176,7 +174,6 @@
     .collection-product__image-link {
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-      padding: 1rem;
     }
 
     .collection-product__image {

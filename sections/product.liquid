@@ -259,7 +259,8 @@
       color: var(--color-text);
     }
     .product-variant[aria-current='true'] {
-      box-shadow: inset 0 0 0 1px var(--color-text);
+      border-width: 2px;
+      padding: calc(var(--space-2) - 1px);
     }
     .product-variant:disabled {
       background: color-mix(in srgb, var(--color-muted) 12%, var(--color-surface));

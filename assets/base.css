@@ -11,6 +11,19 @@
     color: var(--color-text);
   }
 
+  .storefront {
+    isolation: isolate;
+  }
+
+  .storefront::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--storefront-background) center / cover no-repeat;
+    pointer-events: none;
+  }
+
   :where(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-heading);
     font-weight: var(--weight-heading);

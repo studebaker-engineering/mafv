@@ -20,7 +20,7 @@
     {{ content_for_header }}
   </head>
 
-  <body>
+  <body class="storefront" style="--storefront-background: url('{{ 'bg-desktop.png' | asset_url }}');">
     <a class="skip-link visually-hidden" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
     {% sections 'header-group' %}
 
