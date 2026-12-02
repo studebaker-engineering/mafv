@@ -64,7 +64,11 @@
       {{ navigation }}
     </nav>
 
-    <nav class="header__menu header__menu--desktop" aria-label="{{ 'accessibility.main_navigation' | t | escape }}">
+    <nav
+      class="header__menu header__menu--desktop"
+      aria-label="{{ 'accessibility.main_navigation' | t | escape }}"
+      data-header-highlight
+    >
       {{ navigation }}
     </nav>
   {% endif %}
@@ -81,7 +85,18 @@
     {%- endif -%}
   </a>
 
-  <div class="header__actions">
+  <div class="header__actions" data-header-highlight>
+    {% if shop.customer_accounts_enabled %}
+      {% liquid
+        assign account_url = routes.account_login_url
+        if customer
+          assign account_url = routes.account_url
+        endif
+      %}
+      <a class="header__account" href="{{ account_url | escape }}">
+        {{ 'customers.account.title' | t | escape }}
+      </a>
+    {% endif %}
     <a
       class="header__cart"
       href="{{ routes.cart_url }}"
@@ -115,7 +130,7 @@
 {% stylesheet %}
   @layer sections {
     .site-header {
-      --header-logo-width: 14rem;
+      --header-logo-width: 12rem;
       --icon-stroke-width: 1.5;
       display: grid;
       grid-template-columns: minmax(0, 1fr) min(45%, var(--header-logo-width)) minmax(0, 1fr);
@@ -129,7 +144,7 @@
       text-decoration: none;
     }
 
-    .site-header a:where(:not(.header__cart)):is(:hover, [aria-current='page']),
+    .site-header a:where(:not(.header__actions > a)):is(:hover, [aria-current='page']),
     .header__shop-toggle:hover,
     .header__shop[open] > .header__shop-toggle {
       text-decoration: underline;
@@ -137,13 +152,13 @@
     }
 
     .header__brand,
-    .header__cart,
+    .header__actions > a,
     .header__shop-toggle,
     .header__menu a,
     .header__drawer-links a {
       display: inline-flex;
       align-items: center;
-      font-size: 1rem;
+      font-size: 0.9rem;
       -webkit-text-stroke: 2px var(--color-border);
     }
 
@@ -200,6 +215,7 @@
     }
 
     .header__menu-toggle,
+    .header__account,
     .header__cart {
       grid-row: 1;
       min-width: var(--control-height);
@@ -231,7 +247,7 @@
       gap: var(--space-3);
     }
 
-    .header__cart {
+    .header__actions > a {
       justify-content: center;
       gap: var(--space-2);
     }
@@ -318,13 +334,14 @@
 
     @media (width > 56rem) {
       .site-header {
-        --header-menu-background: #f0f0f0;
+        --header-menu-background: var(--color-background);
         --header-menu-radius: 0.625rem;
         --header-menu-padding: var(--space-1);
       }
 
       .header__menu--desktop,
       .header__actions {
+        position: relative;
         padding: var(--header-menu-padding);
         border-radius: var(--header-menu-radius);
         background: var(--header-menu-background);
@@ -332,12 +349,37 @@
 
       .header__menu--desktop {
         display: flex;
-        position: relative;
         z-index: 2;
         justify-self: start;
         gap: var(--header-menu-padding);
         align-items: flex-start;
         padding-block-end: 0;
+      }
+
+      [data-header-highlight][data-highlight-positioned]::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: var(--highlight-width, 0px);
+        height: var(--highlight-height, 0px);
+        transform: translate(var(--highlight-x, 0px), var(--highlight-y, 0px));
+        border-radius: 0.5rem;
+        background: var(--color-accent);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform calc(var(--transition-duration) * 2) cubic-bezier(0.22, 1, 0.36, 1),
+          width calc(var(--transition-duration) * 2) cubic-bezier(0.22, 1, 0.36, 1),
+          height calc(var(--transition-duration) * 2) cubic-bezier(0.22, 1, 0.36, 1),
+          opacity var(--transition-duration) ease-out;
+      }
+
+      [data-header-highlight][data-highlight-visible]::before {
+        opacity: 1;
+      }
+
+      [data-header-highlight][data-highlight-ready] > a,
+      .header__menu--desktop[data-highlight-ready] .header__shop-toggle {
+        position: relative;
       }
 
       /* Keep the hover area connected to the dropdown pane. */
@@ -353,7 +395,7 @@
       .header__menu--desktop > a,
       .header__menu--desktop .header__shop-toggle,
       .header__menu--desktop .header__shop-links a,
-      .header__cart {
+      .header__actions > a {
         min-block-size: var(--control-height);
         height: auto;
         padding: var(--space-1) var(--space-4);
@@ -364,7 +406,7 @@
 
       .header__menu--desktop > a,
       .header__menu--desktop .header__shop-toggle,
-      .header__cart {
+      .header__actions > a {
         text-transform: uppercase;
         transition: background-color var(--transition-duration);
       }
@@ -373,13 +415,22 @@
       .header__menu--desktop a[aria-current='page'],
       .header__menu--desktop .header__shop-toggle:hover,
       .header__menu--desktop .header__shop:is([open], :has(a[aria-current='page'])) > .header__shop-toggle,
-      .header__cart:is(:hover, [aria-current='page']) {
+      .header__actions > a:is(:hover, [aria-current='page']) {
         background-color: var(--color-accent);
         text-decoration: none;
       }
 
+      [data-header-highlight][data-highlight-ready] > a:is(:hover, [aria-current='page']),
+      .header__menu--desktop[data-highlight-ready] .header__shop-toggle:hover,
+      .header__menu--desktop[data-highlight-ready]
+        .header__shop:is([open], :has(a[aria-current='page']))
+        > .header__shop-toggle {
+        background-color: transparent;
+      }
+
       .header__menu--desktop .header__shop-pane {
         position: absolute;
+        z-index: 1;
         inset-block-start: 100%;
         inset-inline-start: 0;
         inline-size: 100%;
@@ -398,6 +449,11 @@
         padding-block: 0;
       }
 
+      .header__menu--desktop .header__shop-links a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+      }
+
       .header__menu--mobile {
         display: none;
       }
@@ -406,6 +462,28 @@
     @media (max-width: 56rem) {
       .site-header {
         --header-logo-width: 20rem;
+      }
+
+      .site-header:has(.header__account) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      .site-header:has(.header__account) .header__brand {
+        max-inline-size: min(100%, 45vw, var(--header-logo-width));
+        overflow-wrap: anywhere;
+      }
+
+      .header__actions:has(.header__account) {
+        gap: var(--space-1);
+      }
+
+      .header__actions:has(.header__account) > a {
+        padding-inline: var(--space-2);
+      }
+
+      .header__account:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
       }
 
       .header__menu {

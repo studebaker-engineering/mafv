@@ -42,6 +42,9 @@
     "quantity_remove": "Set quantity to 0 to remove this item."
   },
   "customers": {
+    "account": {
+      "title": "Account"
+    },
     "login": {
       "email": "Email",
       "password": "Password",

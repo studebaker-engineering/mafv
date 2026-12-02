@@ -49,6 +49,54 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 /** @type {WeakSet<Element>} */
 const initializedHeaders = new WeakSet();
 
+/** @param {HTMLElement} menu */
+function initializeHeaderHighlight(menu) {
+  const entrySelector = ":scope > a, :scope > .header__shop";
+  const activeEntry = menu.querySelector(":scope > a[aria-current='page'], :scope > .header__shop:has(a[aria-current='page'])");
+  /** @type {Element | null} */
+  let hoveredEntry = null;
+
+  function updateHighlight() {
+    const focusedEntry = menu.querySelector(":scope > a:focus-visible, :scope > .header__shop:has(:focus-visible)");
+    const entry = hoveredEntry ?? focusedEntry ?? activeEntry;
+    const target = entry?.querySelector(".header__shop-toggle") ?? entry;
+    menu.toggleAttribute("data-highlight-visible", Boolean(target));
+    if (!target) return;
+
+    const bounds = target.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    menu.style.setProperty("--highlight-x", `${bounds.left - menuBounds.left}px`);
+    menu.style.setProperty("--highlight-y", `${bounds.top - menuBounds.top}px`);
+    menu.style.setProperty("--highlight-width", `${bounds.width}px`);
+    menu.style.setProperty("--highlight-height", `${bounds.height}px`);
+    menu.setAttribute("data-highlight-positioned", "");
+  }
+
+  menu.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+    const entry = event.target.closest(".header__shop") ?? event.target.closest("a");
+    if (entry?.parentElement !== menu || entry === hoveredEntry) return;
+    hoveredEntry = entry;
+    updateHighlight();
+  });
+
+  menu.addEventListener("pointerleave", () => {
+    hoveredEntry = null;
+    updateHighlight();
+  });
+  menu.addEventListener("focusin", updateHighlight);
+  menu.addEventListener("focusout", () => queueMicrotask(updateHighlight));
+
+  const observer = new ResizeObserver(updateHighlight);
+  observer.observe(menu);
+  for (const entry of menu.querySelectorAll(entrySelector)) {
+    observer.observe(entry.querySelector(".header__shop-toggle") ?? entry);
+  }
+  menu.closest(".shopify-section")?.addEventListener("shopify:section:unload", () => observer.disconnect(), { once: true });
+  updateHighlight();
+  menu.setAttribute("data-highlight-ready", "");
+}
+
 /** @param {ParentNode} root */
 function initializeHeaderMenus(root) {
   const headers = root instanceof Element && root.matches("[data-site-header]")
@@ -57,6 +105,12 @@ function initializeHeaderMenus(root) {
   for (const header of headers) {
     if (initializedHeaders.has(header)) continue;
     initializedHeaders.add(header);
+
+    if (typeof ResizeObserver !== "undefined") {
+      for (const menu of header.querySelectorAll("[data-header-highlight]")) {
+        if (menu instanceof HTMLElement) initializeHeaderHighlight(menu);
+      }
+    }
 
     for (const shopMenu of header.querySelectorAll(".header__shop")) {
       if (!(shopMenu instanceof HTMLDetailsElement)) continue;
