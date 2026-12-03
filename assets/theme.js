@@ -66,8 +66,8 @@ function initializeHeaderHighlight(menu) {
 
     const bounds = target.getBoundingClientRect();
     const menuBounds = menu.getBoundingClientRect();
-    menu.style.setProperty("--highlight-x", `${bounds.left - menuBounds.left}px`);
-    menu.style.setProperty("--highlight-y", `${bounds.top - menuBounds.top}px`);
+    menu.style.setProperty("--highlight-x", `${bounds.left - menuBounds.left - menu.clientLeft}px`);
+    menu.style.setProperty("--highlight-y", `${bounds.top - menuBounds.top - menu.clientTop}px`);
     menu.style.setProperty("--highlight-width", `${bounds.width}px`);
     menu.style.setProperty("--highlight-height", `${bounds.height}px`);
     menu.setAttribute("data-highlight-positioned", "");
@@ -193,6 +193,12 @@ function initializeHeaderMenus(root) {
           if (!expanded || !(event.target instanceof Node) || shopMenu.contains(event.target)) return;
           setShopOpen(false, !mobileBar.contains(event.target));
         }, { signal });
+
+        document.addEventListener("scroll", () => {
+          if (!expanded || !mobileHeader.matches) return;
+          if (links?.contains(document.activeElement)) summary?.focus({ preventScroll: true });
+          setShopOpen(false);
+        }, { passive: true, signal });
 
         mobileHeader.addEventListener("change", () => {
           if (!mobileHeader.matches) setShopOpen(false, false);

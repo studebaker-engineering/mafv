@@ -107,6 +107,12 @@
 
 {% style %}
   @layer sections {
+    @media (max-width: {% render 'breakpoint', name: 'large' %}) {
+      .about-page__title {
+        text-align: center;
+      }
+    }
+
     @media (max-width: {% render 'breakpoint', name: 'wide' %}) {
       .about-page__grid {
         margin-top: 1.5rem;
