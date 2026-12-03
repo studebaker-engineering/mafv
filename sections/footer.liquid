@@ -124,6 +124,10 @@
       color: var(--color-text);
     }
 
+    .site-footer:has(+ .footer__topper) {
+      padding-block-end: calc(var(--space-6) + var(--mobile-bar-clearance, 0px));
+    }
+
     .footer__brand {
       container-type: inline-size;
     }
@@ -195,8 +199,12 @@
       width: 2.25rem;
       height: auto;
     }
+  }
+{% endstylesheet %}
 
-    @media (max-width: 40rem) {
+{% style %}
+  @layer sections {
+    @media (max-width: {% render 'breakpoint', name: 'medium' %}) {
       .site-footer,
       .footer__links {
         grid-template-columns: minmax(0, 1fr);
@@ -215,7 +223,7 @@
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
 
 {% schema %}
 {

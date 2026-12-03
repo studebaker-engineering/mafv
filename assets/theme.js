@@ -44,7 +44,8 @@ document.addEventListener("submit", (event) => {
 // Nonvisual marker for checking that the storefront script ran.
 document.documentElement.dataset.themeAssets = "loaded";
 
-const mobileHeader = window.matchMedia("(max-width: 56rem)");
+const headerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-large").trim();
+const mobileHeader = window.matchMedia(`(max-width: ${headerBreakpoint})`);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 /** @type {WeakSet<Element>} */
 const initializedHeaders = new WeakSet();
@@ -112,8 +113,12 @@ function initializeHeaderMenus(root) {
       }
     }
 
+    const mobileMenuEvents = new AbortController();
+    header.closest(".shopify-section")?.addEventListener("shopify:section:unload", () => mobileMenuEvents.abort(), { once: true });
+
     for (const shopMenu of header.querySelectorAll(".header__shop")) {
       if (!(shopMenu instanceof HTMLDetailsElement)) continue;
+      const mobileBar = shopMenu.closest(".header__mobile-bar");
       const summary = shopMenu.querySelector("summary");
       const links = shopMenu.querySelector(".header__shop-links");
       /** @type {Animation | undefined} */
@@ -121,12 +126,15 @@ function initializeHeaderMenus(root) {
 
       let expanded = shopMenu.open;
 
-      /** @param {boolean} open */
-      function setShopOpen(open) {
+      /**
+       * @param {boolean} open
+       * @param {boolean} [animate]
+       */
+      function setShopOpen(open, animate = true) {
         if (expanded === open) return;
         expanded = open;
 
-        if (reducedMotion.matches || !links?.animate) {
+        if (!animate || reducedMotion.matches || !links?.animate) {
           wipe?.cancel();
           wipe = undefined;
           shopMenu.open = open;
@@ -143,11 +151,11 @@ function initializeHeaderMenus(root) {
           return;
         }
 
-        wipe = links.animate(
-          [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }],
-          { duration: 200, easing: "ease-in-out", fill: "both" },
-        );
         shopMenu.open = true;
+        const keyframes = mobileBar
+          ? [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }]
+          : [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }];
+        wipe = links.animate(keyframes, { duration: 200, easing: "ease-in-out", fill: "both" });
         wipe.onfinish = () => {
           if (expanded) return;
           // Keep the pane visible until the closing animation ends.
@@ -171,50 +179,36 @@ function initializeHeaderMenus(root) {
       });
 
       shopMenu.addEventListener("focusout", (event) => {
-        if (!(event.relatedTarget instanceof Node) || !shopMenu.contains(event.relatedTarget)) {
-          setShopOpen(false);
-        }
+        const nextTarget = event.relatedTarget;
+        if (nextTarget instanceof Node && shopMenu.contains(nextTarget)) return;
+        setShopOpen(false, !(nextTarget instanceof Node && mobileBar?.contains(nextTarget)));
       });
 
-      shopMenu.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "touch") setShopOpen(true);
-      });
+      if (mobileBar) {
+        // JS handles exclusive opening so the previous panel can close before the next one opens.
+        shopMenu.removeAttribute("name");
+        const { signal } = mobileMenuEvents;
 
-      shopMenu.addEventListener("pointerleave", (event) => {
-        if (event.pointerType !== "touch" && !links?.matches(":focus-within")) {
-          setShopOpen(false);
-        }
-      });
-    }
+        document.addEventListener("pointerdown", (event) => {
+          if (!expanded || !(event.target instanceof Node) || shopMenu.contains(event.target)) return;
+          setShopOpen(false, !mobileBar.contains(event.target));
+        }, { signal });
 
-    const toggle = header.querySelector("[data-header-menu-toggle]");
-    const drawer = header.querySelector("dialog");
-    const fallbackLink = header.querySelector(".header__menu:not(.header__menu--desktop) summary, .header__menu:not(.header__menu--desktop) a");
-    const desktopLink = header.querySelector(".header__menu--desktop summary")
-      ?? header.querySelector(".header__menu a");
-    if (!(toggle instanceof HTMLButtonElement) || !drawer) continue;
-    if (typeof drawer.showModal !== "function") continue;
+        mobileHeader.addEventListener("change", () => {
+          if (!mobileHeader.matches) setShopOpen(false, false);
+        }, { signal });
+      } else {
+        shopMenu.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "touch") setShopOpen(true);
+        });
 
-    toggle.addEventListener("click", () => {
-      if (!mobileHeader.matches || drawer.open) return;
-
-      try {
-        drawer.showModal();
-      } catch {
-        header.removeAttribute("data-menu-ready");
-        toggle.hidden = true;
-        if (fallbackLink instanceof HTMLElement) fallbackLink.focus();
+        shopMenu.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "touch" && !links?.matches(":focus-within")) {
+            setShopOpen(false);
+          }
+        });
       }
-    });
-
-    drawer.addEventListener("close", () => {
-      if (drawer.open) return;
-      const returnTarget = mobileHeader.matches ? toggle : desktopLink;
-      if (returnTarget instanceof HTMLElement) returnTarget.focus({ preventScroll: true });
-    });
-
-    toggle.hidden = false;
-    header.setAttribute("data-menu-ready", "");
+    }
   }
 }
 
@@ -222,12 +216,3 @@ initializeHeaderMenus(document);
 document.addEventListener("shopify:section:load", (event) => {
   if (event.target instanceof Element) initializeHeaderMenus(event.target);
 });
-
-if (typeof HTMLDialogElement !== "undefined") {
-  mobileHeader.addEventListener("change", () => {
-    if (mobileHeader.matches) return;
-    for (const drawer of document.querySelectorAll(".header__drawer[open]")) {
-      if (drawer instanceof HTMLDialogElement) drawer.close();
-    }
-  });
-}

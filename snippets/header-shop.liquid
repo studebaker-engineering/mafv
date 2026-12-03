@@ -1,0 +1,20 @@
+{% doc %}
+  Renders the header Shop disclosure and its configured links.
+
+  @param links - Navigation links to show in the disclosure.
+  @param {string} title - Text for the disclosure toggle.
+  @param {string} [group] - Name of the mutually exclusive disclosure group.
+{% enddoc %}
+
+{% if links != blank %}
+  <details class="header__shop"{% if group != blank %} name="{{ group | escape }}"{% endif %}>
+    <summary class="header__shop-toggle">{{ title | escape }}</summary>
+    <div class="header__shop-pane">
+      <div class="header__shop-links">
+        {% for link in links %}
+          {% render 'header-link', url: link.url, title: link.title, current: link.current %}
+        {% endfor %}
+      </div>
+    </div>
+  </details>
+{% endif %}

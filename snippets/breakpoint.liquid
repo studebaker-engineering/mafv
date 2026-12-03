@@ -1,0 +1,12 @@
+{% doc %}
+  Outputs a shared viewport breakpoint in rems for media queries and responsive markup.
+
+  @param {string} name - One of small, medium, large, or wide.
+{% enddoc %}
+
+{%- case name -%}
+  {%- when 'small' -%}24rem
+  {%- when 'medium' -%}40rem
+  {%- when 'large' -%}56rem
+  {%- when 'wide' -%}64rem
+{%- endcase -%}

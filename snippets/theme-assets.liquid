@@ -7,4 +7,11 @@
 {{ 'components.css' | asset_url | stylesheet_tag }}
 {{ 'utilities.css' | asset_url | stylesheet_tag }}
 {{ 'select.css' | asset_url | stylesheet_tag }}
+{% style %}
+  @layer tokens {
+    :root {
+      --breakpoint-large: {% render 'breakpoint', name: 'large' %};
+    }
+  }
+{% endstyle %}
 <script type="module" src="{{ 'theme.js' | asset_url }}"></script>

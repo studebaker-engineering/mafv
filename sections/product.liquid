@@ -5,9 +5,11 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/product
 {% endcomment %}
 
+{% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
+
 <div class="product-layout">
   <div class="product-images">
-    {% assign image_sizes = '(min-width: 52rem) calc(30vw - 1.7rem), calc((100vw - 1rem) / 2)' %}
+    {% capture image_sizes %}(min-width: {{ breakpoint_large }}) calc(30vw - 1.7rem), calc((100vw - 1rem) / 2){% endcapture %}
     {% for image in product.images %}
       {% if image != blank %}
         {% liquid
@@ -268,14 +270,19 @@
       opacity: 1;
       cursor: not-allowed;
     }
-    @media (min-width: 52rem) {
+  }
+{% endstylesheet %}
+
+{% style %}
+  @layer sections {
+    @media (min-width: {{ breakpoint_large }}) {
       .product-layout {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         gap: var(--space-8);
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
 
 {% schema %}
 {

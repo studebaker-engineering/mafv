@@ -98,6 +98,8 @@
   "navigation": {
     "shop": "Shop All",
     "about": "About",
+    "contact": "Contact",
+    "menu": "Menu",
     "open_menu": "Open menu",
     "close_menu": "Close"
   },

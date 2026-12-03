@@ -102,8 +102,12 @@
       z-index: -1;
       pointer-events: none;
     }
+  }
+{% endstylesheet %}
 
-    @media (max-width: 1024px) {
+{% style %}
+  @layer sections {
+    @media (max-width: {% render 'breakpoint', name: 'wide' %}) {
       .about-page__grid {
         margin-top: 1.5rem;
         grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -131,7 +135,7 @@
       }
     }
   }
-{% endstylesheet %}
+{% endstyle %}
 
 {% schema %}
 {
