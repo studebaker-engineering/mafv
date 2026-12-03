@@ -55,7 +55,7 @@
         {% endunless %}
       </div>
 
-      <div class="rte text-overprint-light">{{ product.description }}</div>
+      <div class="rte text-overprint-light product-description">{{ product.description }}</div>
     </div>
 
     <div class="product-form">
@@ -80,7 +80,9 @@
         endif
       %}
       <form action="{{ product.url }}" method="get" aria-labelledby="ProductVariant-{{ section.id }}">
-        <span id="ProductVariant-{{ section.id }}">{{ 'commerce.variant' | t | escape }}</span>
+        <span id="ProductVariant-{{ section.id }}" class="text-overprint text-uppercase">
+          {{- 'commerce.variant' | t | escape -}}
+        </span>
         {% paginate product.variants by 250 %}
           <div class="product-variants">
             {% for variant in product.variants %}
@@ -203,44 +205,37 @@
   @layer sections {
     .product-layout {
       display: grid;
-      gap: var(--space-2);
+      gap: var(--space-3);
       align-items: start;
+      padding: var(--space-5);
     }
 
     .product-images {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-4);
+      gap: var(--space-3);
       align-items: start;
     }
 
     .product-status-tags {
       display: flex;
-      gap: var(--space-2);
+      gap: var(--space-3);
     }
 
     .product-details,
     .product-info,
     .product-form {
       display: grid;
-      gap: var(--space-4);
+      gap: var(--space-3);
       min-width: 0;
-    }
-
-    .product-details {
-      padding: var(--space-5);
     }
 
     .product-price,
     .product-sold-out {
       font-size: 1.25rem;
       width: fit-content;
-      padding: 0 0.5rem;
+      padding: 0 var(--space-2);
       border: 2px dashed var(--color-border);
-    }
-
-    .product-price {
-      /* background-color: var(--color-accent-2); */
     }
 
     .product-sold-out {
@@ -251,10 +246,11 @@
       display: grid;
       gap: var(--space-3);
     }
+
     .product-form form + form {
-      padding-top: var(--space-5);
-      border-top: 1px solid var(--color-border);
+      padding-top: var(--space-3);
     }
+
     .product-form__purchase-row {
       display: grid;
       grid-template-columns: min(9rem, 48%) minmax(0, 1fr);
@@ -303,7 +299,7 @@
     .product-variants {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-2);
+      gap: var(--space-3);
     }
     .product-variant {
       min-width: 0;
@@ -324,7 +320,7 @@
     @media (min-width: {{ breakpoint_large }}) {
       .product-layout {
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-        gap: var(--space-8);
+        gap: var(--space-6);
       }
     }
   }
