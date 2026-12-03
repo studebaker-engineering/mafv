@@ -5,6 +5,7 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
 {% endcomment %}
 
+{% capture breakpoint_medium %}{% render 'breakpoint', name: 'medium' %}{% endcapture %}
 {% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
 {% capture breakpoint_wide %}{% render 'breakpoint', name: 'wide' %}{% endcapture %}
 
@@ -18,18 +19,12 @@
 
   <div class="collection-products">
     {% capture image_sizes %}(min-width: {{ breakpoint_wide }}) calc((100vw - 6rem) / 4), (width > {{ breakpoint_large }}) calc((100vw - 3.5rem) / 2), calc(100vw - 3rem){% endcapture %}
-    {% paginate collection.products by 20 %}
+    {% paginate collection.products by 100 %}
       {% for product in collection.products %}
         <article class="collection-product">
           <div class="collection-product__media">
             {% if product.featured_image %}
-              {% liquid
-                assign hover_image = product.images[1]
-                assign image_loading = 'lazy'
-                if forloop.index <= 4
-                  assign image_loading = 'eager'
-                endif
-              %}
+              {% assign hover_image = product.images[1] %}
               <a
                 class="collection-product__image-link"
                 href="{{ product.url }}"
@@ -42,7 +37,7 @@
                   widths: '240, 320, 400, 480, 640, 768, 960, 1200, 1536',
                   sizes: image_sizes,
                   alt: product.featured_image.alt,
-                  loading: image_loading
+                  loading: 'lazy'
                 %}
                 {% if hover_image %}
                   {% render 'image',
@@ -52,7 +47,7 @@
                     widths: '240, 320, 400, 480, 640, 768, 960, 1200, 1536',
                     sizes: image_sizes,
                     alt: '',
-                    loading: image_loading,
+                    loading: 'lazy',
                     fetchpriority: 'low'
                   %}
                 {% endif %}
@@ -63,7 +58,7 @@
             {% endunless %}
           </div>
           <div class="collection-product__content">
-            <h2 class="collection-product__title font-helvetica text-overprint-light">
+            <h2 class="collection-product__title font-helvetica text-overprint">
               <a href="{{ product.url }}">
                 {{- product.title | escape -}}
               </a>
@@ -80,11 +75,7 @@
         <p class="collection-products__empty">{{ 'collections.empty' | t }}</p>
       {% endfor %}
 
-      {% if paginate.pages > 1 %}
-        <nav class="pagination" aria-label="{{ 'collections.pagination' | t | escape }}">
-          {{ paginate | default_pagination }}
-        </nav>
-      {% endif %}
+      {% render 'pagination', paginate: paginate, label_key: 'collections.pagination' %}
     {% endpaginate %}
   </div>
 </section>
@@ -101,6 +92,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: var(--space-3);
     }
 
     .collection-title {
@@ -120,7 +112,7 @@
 
     .collection-products {
       display: grid;
-      gap: var(--space-2);
+      gap: var(--space-3);
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -162,20 +154,19 @@
     }
 
     .collection-product__media {
+      position: relative;
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       aspect-ratio: 1;
-      /* background-color: var(--color-surface); */
-    }
-
-    .collection-product__image-link,
-    .collection-product__status {
-      grid-area: 1 / 1;
+      min-block-size: 0;
     }
 
     .collection-product__image-link {
+      position: absolute;
+      inset: 0;
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      overflow: hidden;
     }
 
     .collection-product__image {
@@ -209,7 +200,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center;
     }
 
@@ -268,13 +259,13 @@
       }
     }
 
-    @media (width > {{ breakpoint_large }}) {
+    @media (width > {{ breakpoint_medium }}) {
       .collection-products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (min-width: {{ breakpoint_wide }}) {
+    @media (min-width: {{ breakpoint_large }}) {
       .collection-products {
         gap: var(--space-4);
         grid-template-columns: repeat(4, minmax(0, 1fr));

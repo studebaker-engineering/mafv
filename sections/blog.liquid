@@ -22,9 +22,7 @@
     </div>
   {% endfor %}
 
-  {%- if paginate.pages > 1 -%}
-    {{- paginate | default_pagination -}}
-  {%- endif -%}
+  {% render 'pagination', paginate: paginate %}
 {% endpaginate %}
 
 {% schema %}

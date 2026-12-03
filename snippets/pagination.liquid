@@ -1,0 +1,52 @@
+{% doc %}
+  Renders a navigation landmark for paginated content.
+
+  @param {paginate} paginate - Shopify pagination for the current list.
+  @param {string} [label_key] - Translation key for the navigation label.
+  @param {string} [anchor] - Fragment ID to append to page links.
+{% enddoc %}
+
+{% if paginate.pages > 1 %}
+  {% liquid
+    assign pagination_label = label_key | default: 'pagination.label'
+    if anchor != blank
+      assign fragment = anchor | prepend: '#'
+    endif
+  %}
+  <nav class="pagination" aria-label="{{ pagination_label | t | escape }}">
+    {% if paginate.previous %}
+      <a
+        class="pagination__direction"
+        href="{{ paginate.previous.url | append: fragment | escape }}"
+        rel="prev"
+        aria-label="{{ 'pagination.previous' | t | escape }}"
+      >
+        <span class="pagination__angle" aria-hidden="true"></span>
+      </a>
+    {% endif %}
+
+    {% for part in paginate.parts %}
+      {% assign page_number = part.title | plus: 0 %}
+      {% if page_number == paginate.current_page %}
+        <span class="button button--primary" aria-current="page">{{ page_number }}</span>
+      {% elsif part.is_link %}
+        <a class="button button--tertiary" href="{{ part.url | append: fragment | escape }}">
+          {{ part.title | escape }}
+        </a>
+      {% else %}
+        <span aria-hidden="true">&hellip;</span>
+      {% endif %}
+    {% endfor %}
+
+    {% if paginate.next %}
+      <a
+        class="pagination__direction"
+        href="{{ paginate.next.url | append: fragment | escape }}"
+        rel="next"
+        aria-label="{{ 'pagination.next' | t | escape }}"
+      >
+        <span class="pagination__angle" aria-hidden="true"></span>
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}

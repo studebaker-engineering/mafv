@@ -85,7 +85,7 @@
           <div class="product-variants">
             {% for variant in product.variants %}
               <button
-                class="product-variant"
+                class="product-variant {% if variant == current_variant %}button--primary{% else %}button--tertiary{% endif %}"
                 type="submit"
                 name="variant"
                 value="{{ variant.id }}"
@@ -96,19 +96,19 @@
                   disabled
                 {% endunless %}
               >
-                <span>{{ variant.title | escape }}</span>
-                <span>{{ variant.price | money }}</span>
+                <span class="text-overprint-light">{{ variant.title | escape }}</span>
+                {% if product.price_varies %}
+                  <span class="product-variant__price text-overprint-light">{{ variant.price | money }}</span>
+                {% endif %}
                 {% unless variant.available %}
-                  <span>{{ 'commerce.sold_out' | t | escape }}</span>
+                  <span class="visually-hidden">{{ 'commerce.sold_out' | t | escape }}</span>
                 {% endunless %}
               </button>
             {% endfor %}
           </div>
           {% if paginate.pages > 1 %}
             <input type="hidden" name="{{ paginate.page_param | escape }}" value="{{ paginate.current_page }}">
-            <nav class="pagination" aria-label="{{ 'commerce.variant_pagination' | t | escape }}">
-              {{ paginate | default_pagination }}
-            </nav>
+            {% render 'pagination', paginate: paginate, label_key: 'commerce.variant_pagination' %}
           {% endif %}
         {% endpaginate %}
       </form>
@@ -117,54 +117,83 @@
         {{ form.errors | default_errors }}
         <input type="hidden" name="id" value="{{ current_variant.id }}">
 
-        <label for="ProductQuantity-{{ section.id }}">{{ 'commerce.quantity' | t }}</label>
-        <input
-          id="ProductQuantity-{{ section.id }}"
-          type="number"
-          name="quantity"
-          min="{{ quantity_minimum }}"
-          step="{{ quantity_increment }}"
-          value="{{ quantity_minimum }}"
-          {% if quantity_limit != blank %}
-            max="{{ quantity_limit }}"
-          {% endif %}
-          aria-describedby="ProductQuantityHelp-{{ section.id }}"
-          required
-          {% unless can_add %}
-            disabled
-          {% endunless %}
-        >
-        <p id="ProductQuantityHelp-{{ section.id }}">
-          {% if can_add %}
-            {{ 'commerce.quantity_rules' | t: minimum: quantity_minimum, increment: quantity_increment }}
-            {% if quantity_limit != blank %}
-              {{ 'commerce.quantity_maximum_add' | t: quantity: quantity_limit }}
-            {% endif %}
-          {% else %}
-            {% if current_variant.available %}
-              {{ 'commerce.quantity_limit_reached' | t }}
-            {% else %}
-              {{ 'commerce.sold_out' | t }}
-            {% endif %}
-          {% endif %}
-        </p>
-
-        <button
-          type="submit"
-          name="add"
-          {% unless can_add %}
-            disabled
-          {% endunless %}
-        >
-          {% if current_variant.available %}
-            {{ 'commerce.add_to_cart' | t }}
-          {% else %}
-            {{ 'commerce.sold_out' | t }}
-          {% endif %}
-        </button>
-        {% if can_add %}
-          {{ form | payment_button }}
-        {% endif %}
+        <label class="visually-hidden" for="ProductQuantity-{{ section.id }}">{{ 'commerce.quantity' | t }}</label>
+        <div class="product-form__purchase-row">
+          <div class="product-quantity" data-product-quantity>
+            <button
+              class="text-overprint"
+              type="button"
+              data-quantity-step="down"
+              aria-label="{{ 'commerce.decrease_quantity' | t | escape }}"
+              {% unless can_add %}
+                disabled
+              {% endunless %}
+            >
+              −
+            </button>
+            <input
+              class="text-overprint"
+              id="ProductQuantity-{{ section.id }}"
+              type="number"
+              name="quantity"
+              min="{{ quantity_minimum }}"
+              step="{{ quantity_increment }}"
+              value="{{ quantity_minimum }}"
+              {% if quantity_limit != blank %}
+                max="{{ quantity_limit }}"
+              {% endif %}
+              required
+              {% unless can_add %}
+                disabled
+              {% endunless %}
+            >
+            <button
+              class="text-overprint"
+              type="button"
+              data-quantity-step="up"
+              aria-label="{{ 'commerce.increase_quantity' | t | escape }}"
+              {% unless can_add %}
+                disabled
+              {% endunless %}
+            >
+              +
+            </button>
+            <output class="visually-hidden" for="ProductQuantity-{{ section.id }}"></output>
+          </div>
+          <button
+            class="button--primary"
+            type="submit"
+            name="add"
+            data-product-add
+            {% unless can_add %}
+              disabled
+            {% endunless %}
+          >
+            <span data-idle-label>
+              {% if current_variant.available %}
+                {{ 'commerce.add_to_cart' | t }}
+              {% else %}
+                {{ 'commerce.sold_out' | t }}
+              {% endif %}
+            </span>
+            <span data-loading-label>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <defs>
+                  <filter id="PrimaryButtonSpinner-{{ section.id }}">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blurred"/>
+                    <feColorMatrix in="blurred" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="merged"/>
+                    <feBlend in="SourceGraphic" in2="merged"/>
+                  </filter>
+                </defs>
+                <g filter="url(#PrimaryButtonSpinner-{{ section.id }})">
+                  <circle class="button-spinner__left" cx="4" cy="12" r="3"/>
+                  <circle class="button-spinner__right" cx="15" cy="12" r="8"/>
+                </g>
+              </svg>
+              {{ 'commerce.adding_to_cart' | t | escape }}
+            </span>
+          </button>
+        </div>
       {% endform %}
     </div>
   </div>
@@ -226,49 +255,66 @@
       padding-top: var(--space-5);
       border-top: 1px solid var(--color-border);
     }
-    .product-form p {
-      font-size: var(--text-small);
-      color: var(--color-muted);
+    .product-form__purchase-row {
+      display: grid;
+      grid-template-columns: min(9rem, 48%) minmax(0, 1fr);
+      gap: var(--space-3);
     }
-    .product-form input[type='number'] {
-      width: 6rem;
+    .product-form__purchase-row [name='add'] {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-    .product-form [name='add'] {
+    .product-quantity {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      border: 2px dashed var(--color-border);
+      background: var(--color-background);
+    }
+    .product-quantity button {
+      display: none;
+    }
+    [data-theme-assets='loaded'] .product-quantity {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+    [data-theme-assets='loaded'] .product-quantity button {
+      display: inline-flex;
+    }
+    .product-quantity :is(button, input) {
       width: 100%;
-      margin-top: var(--space-3);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--color-border);
+      text-align: center;
+      font-size: var(--text-large);
+    }
+    .product-quantity button {
+      font-size: 1.5rem;
+    }
+    [data-theme-assets='loaded'] .product-quantity input {
+      appearance: textfield;
+    }
+    [data-theme-assets='loaded'] .product-quantity input::-webkit-inner-spin-button,
+    [data-theme-assets='loaded'] .product-quantity input::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
     }
     .product-variants {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--space-2);
     }
     .product-variant {
-      width: min(7rem, 100%);
-      aspect-ratio: 1;
+      min-width: 0;
       flex-direction: column;
       gap: var(--space-1);
-      padding: var(--space-2);
+      padding: var(--space-2) var(--space-1);
       overflow-wrap: anywhere;
-      border-color: var(--color-muted);
       border-radius: 0;
-      background: var(--color-surface);
-      color: var(--color-text);
     }
-    .product-variant:hover:enabled,
-    .product-variant[aria-current='true'] {
-      border-color: var(--color-text);
-      background: var(--color-accent);
-      color: var(--color-text);
-    }
-    .product-variant[aria-current='true'] {
-      border-width: 2px;
-      padding: calc(var(--space-2) - 1px);
-    }
-    .product-variant:disabled {
-      background: color-mix(in srgb, var(--color-muted) 12%, var(--color-surface));
-      color: var(--color-muted);
-      opacity: 1;
-      cursor: not-allowed;
+    .product-variant__price {
+      font-size: var(--text-small);
     }
   }
 {% endstylesheet %}

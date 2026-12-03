@@ -32,7 +32,7 @@
         </div>
       {% endfor %}
 
-      {{ paginate | default_pagination: anchor: 'comments' }}
+      {% render 'pagination', paginate: paginate, anchor: 'comments' %}
     {% endpaginate %}
   </div>
 

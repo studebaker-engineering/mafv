@@ -20,10 +20,99 @@
       color var(--transition-duration);
   }
 
+  .button--secondary {
+    --button-accent: var(--color-accent-2);
+    border-color: var(--button-accent);
+  }
+
+  .button--primary {
+    border: 2px solid var(--color-border);
+  }
+
   :where(button, input[type="submit"]):hover:enabled,
-  .button:hover {
+  .button:hover:not(:where([aria-current="page"])) {
     background: var(--color-surface);
     color: var(--color-accent);
+  }
+
+  .button--tertiary {
+    border: 2px dashed var(--color-border);
+    background-color: var(--color-background);
+    color: var(--color-border);
+
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--color-surface);
+      color: var(--color-border);
+    }
+  }
+
+  :is(.button--primary, .button--secondary) {
+    background-color: var(--button-accent, var(--color-accent));
+    color: var(--color-border);
+    font-weight: 400;
+    text-transform: uppercase;
+    -webkit-text-stroke: 2px currentColor;
+    paint-order: stroke fill;
+
+    &:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-current="page"]) {
+      background-color: var(--button-accent, var(--color-accent));
+      background-color: oklch(from var(--button-accent, var(--color-accent)) calc(l - var(--button-hover-lightness-drop)) c h);
+      color: var(--color-border);
+    }
+
+    &[aria-busy="true"] {
+      background-color: var(--button-accent, var(--color-accent));
+      color: var(--color-border);
+      cursor: progress;
+    }
+
+    & [data-loading-label],
+    &[aria-busy="true"] [data-idle-label] {
+      display: none;
+    }
+
+    &[aria-busy="true"] [data-loading-label] {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    & [data-loading-label] svg {
+      flex-shrink: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &[aria-busy="true"] .button-spinner__left {
+        animation: button-spinner-left 750ms cubic-bezier(0.56, 0.52, 0.17, 0.98) infinite;
+      }
+
+      &[aria-busy="true"] .button-spinner__right {
+        animation: button-spinner-right 750ms cubic-bezier(0.56, 0.52, 0.17, 0.98) infinite;
+      }
+    }
+  }
+
+  :is(.button--primary, .button--secondary, .button--tertiary):is(:disabled, [aria-disabled="true"]) {
+    border: 2px dashed var(--color-muted);
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--color-muted) 12%, var(--color-surface));
+    color: var(--color-muted);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  @keyframes button-spinner-left {
+    50% {
+      cx: 9px;
+      r: 8px;
+    }
+  }
+
+  @keyframes button-spinner-right {
+    50% {
+      cx: 20px;
+      r: 3px;
+    }
   }
 
   :where(input:not([type="hidden"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
@@ -101,11 +190,6 @@
     letter-spacing: 0;
   }
 
-  :where(.collection-card__content) p {
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-
   .collection-card__content p:first-child {
     font-size: 1rem;
     font-weight: 500;
@@ -120,19 +204,33 @@
     padding-top: var(--space-6);
   }
 
-  .pagination :where(a, .current) {
-    display: inline-flex;
+  .pagination .button {
     min-width: var(--control-height);
-    min-height: var(--control-height);
-    justify-content: center;
-    align-items: center;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--color-border);
-    text-decoration: none;
+    padding: var(--space-1) var(--space-3);
   }
 
-  .pagination .current {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+  .pagination__direction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--control-height);
+    min-height: var(--control-height);
+    color: var(--color-border);
+  }
+
+  .pagination__angle {
+    width: 0.65em;
+    height: 0.65em;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .pagination__direction[rel="prev"] .pagination__angle {
+    transform: rotate(-135deg);
+  }
+
+  .pagination [aria-current="page"] {
+    cursor: default;
   }
 }

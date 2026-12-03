@@ -8,8 +8,9 @@
     --color-text: #2b2b2b;
     --color-muted: #666666;
     --color-border: #2b2b2b;
-    --color-accent: #b3cf80;
-    --color-accent-2: #90bed8;
+    --color-accent: oklch(0.815239 0.108197 124.6452);
+    --button-hover-lightness-drop: 0.08;
+    --color-accent-2: oklch(0.777796 0.061229 233.3417);
     --color-pink: #e8bcbb;
     --color-yellow: #ffe27a;
     --color-yellow-bold: #ffd700;
