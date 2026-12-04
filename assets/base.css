@@ -36,6 +36,13 @@
     letter-spacing: -0.035em;
   }
 
+  .page-heading,
+  .shopify-policy__title h1 {
+    font-size: 4rem;
+    -webkit-text-stroke: 2px currentColor;
+    paint-order: stroke fill;
+  }
+
   h2 {
     font-size: var(--text-heading);
     letter-spacing: -0.025em;

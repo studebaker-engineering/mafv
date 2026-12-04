@@ -6,4 +6,4 @@
   @param {boolean} current - Whether the link points to the current page
 {% enddoc %}
 
-<a href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a>
+<a class="header__link" href="{{ url | escape }}"{% if current %} aria-current="page"{% endif %}>{{ title | escape }}</a>

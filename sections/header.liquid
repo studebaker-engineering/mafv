@@ -39,6 +39,17 @@
 
 {% capture logo_sizes %}(max-width: {{ breakpoint_large }}) 80vw, 10rem{% endcapture %}
 
+{% capture search_link %}
+  {% liquid
+    assign search_label = 'search.navigation_title' | t
+    assign search_current = false
+    if request.page_type == 'search'
+      assign search_current = true
+    endif
+  %}
+  {% render 'header-link', url: routes.search_url, title: search_label, current: search_current %}
+{% endcapture %}
+
 {% capture account_link %}
 {% if shop.customer_accounts_enabled %}
   {% liquid
@@ -47,7 +58,7 @@
       assign account_url = routes.account_url
     endif
   %}
-  <a class="header__account" href="{{ account_url | escape }}">
+  <a class="header__link header__account" href="{{ account_url | escape }}">
     {{ 'customers.account.title' | t | escape }}
   </a>
 {% endif %}
@@ -55,7 +66,7 @@
 
 {% capture cart_link %}
 <a
-  class="header__cart"
+  class="header__link header__cart"
   href="{{ routes.cart_url }}"
   aria-label="{{ 'cart.title' | t | escape }}"
   {% if request.page_type == 'cart' %}
@@ -74,6 +85,14 @@
   assign contact_link = shop_menu.links | where: 'handle', 'contact' | first
   assign about_url = about_link.url | default: pages.about.url | default: '/pages/about'
   assign contact_url = contact_link.url | default: pages.contact.url | default: '/pages/contact'
+  assign about_current = about_link.current
+  assign contact_current = contact_link.current
+  if about_link == blank and request.path == about_url
+    assign about_current = true
+  endif
+  if contact_link == blank and request.path == contact_url
+    assign contact_current = true
+  endif
 %}
 
 <header class="site-header" data-site-header>
@@ -100,6 +119,7 @@
   </a>
 
   <div class="header__actions" data-header-highlight>
+    {{ search_link }}
     {{ account_link }}
     {{ cart_link }}
   </div>
@@ -131,13 +151,14 @@
           {% if contact_label == blank %}
             {% assign contact_label = 'navigation.contact' | t %}
           {% endif %}
-          {% render 'header-link', url: about_url, title: about_label, current: about_link.current %}
-          {% render 'header-link', url: contact_url, title: contact_label, current: contact_link.current %}
+          {% render 'header-link', url: about_url, title: about_label, current: about_current %}
+          {% render 'header-link', url: contact_url, title: contact_label, current: contact_current %}
           {{ account_link }}
         </div>
       </div>
     </details>
 
+    {{ search_link }}
     {{ cart_link }}
   </nav>
 </header>
@@ -165,18 +186,16 @@
       text-decoration: none;
     }
 
-    .site-header a:where(:not(.header__cart, .header__actions > a)):is(:hover, [aria-current='page']),
-    .header__shop-toggle:hover,
-    .header__shop[open] > .header__shop-toggle {
+    .site-header a:where(:not(.header__cart, .header__actions > a)):hover {
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
 
     .header__brand,
-    .header__actions > a,
+    .header__actions > .header__link,
     .header__shop-toggle,
     .header__menu a,
-    .header__mobile-bar a {
+    .header__mobile-bar .header__link {
       display: inline-flex;
       align-items: center;
       font-size: var(--header-link-font-size);
@@ -251,7 +270,7 @@
       gap: var(--space-3);
     }
 
-    .header__actions > a {
+    .header__actions > .header__link {
       justify-content: center;
       gap: var(--space-2);
     }
@@ -276,6 +295,10 @@
       line-height: 1;
       border: 2px dashed var(--color-border);
     }
+
+    .header__cart:is(:hover, :active, [aria-current='page']) .header__cart-count {
+      background-color: var(--color-background);
+    }
   }
 {% endstylesheet %}
 
@@ -293,8 +316,8 @@
     .header__menu--desktop > a,
     .header__menu--desktop .header__shop-toggle,
     .header__menu--desktop .header__shop-links a,
-    .header__actions > a,
-    .header__mobile-bar a,
+    .header__actions > .header__link,
+    .header__mobile-bar .header__link,
     .header__mobile-bar .header__shop-toggle {
       min-block-size: var(--control-height);
       height: auto;
@@ -306,11 +329,19 @@
 
     .header__menu--desktop > a,
     .header__menu--desktop .header__shop-toggle,
-    .header__actions > a,
-    .header__mobile-bar > a,
+    .header__actions > .header__link,
+    .header__mobile-bar > .header__link,
     .header__mobile-bar .header__shop-toggle {
       text-transform: uppercase;
       transition: background-color var(--transition-duration);
+    }
+
+    :is(.header__menu, .header__mobile-bar, .header__actions) .header__link[aria-current='page'],
+    :is(.header__menu, .header__mobile-bar, .header__actions) > .header__link:hover,
+    .header__shop-toggle:hover,
+    .header__shop:is([open], :has(.header__link[aria-current='page'])) > .header__shop-toggle {
+      background-color: var(--color-accent);
+      text-decoration: none;
     }
 
     @media (width > {{ breakpoint_large }}) {
@@ -352,15 +383,6 @@
       .header__menu--desktop .header__shop {
         padding-block-end: var(--header-menu-padding);
         cursor: pointer;
-      }
-
-      .header__menu--desktop > a:hover,
-      .header__menu--desktop a[aria-current='page'],
-      .header__menu--desktop .header__shop-toggle:hover,
-      .header__menu--desktop .header__shop:is([open], :has(a[aria-current='page'])) > .header__shop-toggle,
-      .header__actions > a:is(:hover, [aria-current='page']) {
-        background-color: var(--color-accent);
-        text-decoration: none;
       }
 
       [data-header-highlight][data-highlight-ready] > a:is(:hover, [aria-current='page']),
@@ -433,28 +455,20 @@
         inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--mobile-bar-offset)
           max(var(--space-3), env(safe-area-inset-left));
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
+        justify-items: center;
       }
 
-      .header__mobile-bar > :first-child {
-        justify-self: start;
-      }
-
-      .header__mobile-bar > .header__cart {
-        justify-self: end;
-      }
-
-      .header__mobile-bar > a,
+      .header__mobile-bar > .header__link,
       .header__mobile-bar .header__shop-toggle {
-        padding-inline: var(--space-2);
+        justify-content: center;
+        max-inline-size: 100%;
+        white-space: nowrap;
       }
 
-      .header__mobile-bar > a:is(:hover, [aria-current='page']),
-      .header__mobile-bar .header__shop-toggle:hover,
-      .header__mobile-bar .header__shop[open] > .header__shop-toggle {
-        background-color: var(--color-accent);
-        text-decoration: none;
+      .header__mobile-bar > .header__shop {
+        max-inline-size: 100%;
       }
 
       .header__mobile-bar .header__shop-pane {

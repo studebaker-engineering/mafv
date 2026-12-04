@@ -5,7 +5,7 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
 {% endcomment %}
 
-<h1>{{ 'cart.title' | t }}</h1>
+<h1 class="page-heading">{{ 'cart.title' | t }}</h1>
 
 {% if cart.empty? %}
   <p>{{ 'cart.empty' | t }}</p>

@@ -8,6 +8,8 @@
 
     {% # Load and preload the critical CSS %}
     {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'tokens.css' | asset_url | stylesheet_tag }}
+    {{ 'base.css' | asset_url | stylesheet_tag }}
 
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
@@ -27,7 +29,7 @@
   <body>
     <main>
       <div class="shopify-section">
-        <h1>{{ gift_card.balance | money }}</h1>
+        <h1 class="page-heading">{{ gift_card.balance | money }}</h1>
 
         {% if gift_card.enabled == false or gift_card.expired %}
           <p>{{ 'gift_card.expired' | t }}</p>

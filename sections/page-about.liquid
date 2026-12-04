@@ -1,7 +1,7 @@
 {% assign hero_image = section.settings.hero_image %}
 
 <article class="about-page">
-  <h1 class="about-page__title text-overprint">{{ page.title | escape }}</h1>
+  <h1 class="page-heading about-page__title">{{ page.title | escape }}</h1>
 
   {% if hero_image != blank %}
     {{
@@ -38,7 +38,6 @@
 
     .about-page__title {
       width: 100%;
-      font-size: 4rem;
     }
 
     .about-page__hero {

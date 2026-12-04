@@ -115,18 +115,19 @@
     }
   }
 
-  :where(input:not([type="hidden"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+  :where(input:not([type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="checkbox"], [type="radio"]),
     select,
-    textarea) {
-    font-size: var(--text-body);
+    textarea,
+    .input-group) {
+    font-size: var(--text-large);
     min-height: var(--control-height);
     max-width: 100%;
     min-width: 0;
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--control-radius);
-    color: var(--color-text);
-    background: var(--color-surface);
+    padding: var(--space-2) var(--space-3);
+    border: 2px dashed var(--color-border);
+    border-radius: 0;
+    color: var(--color-border);
+    background: var(--color-background);
     line-height: 1.4;
   }
 
@@ -151,15 +152,15 @@
     border: 1px solid var(--color-border);
   }
 
-  :where(.collection-product, .collection-card, .search-result) {
+  :where(.product-card, .collection-card, .search-result) {
     min-width: 0;
   }
 
-  :where(.collection-product, .collection-card, .search-result) a {
+  :where(.product-card, .collection-card, .search-result) a {
     text-decoration: none;
   }
 
-  :where(.collection-product, .collection-card, .search-result) a:hover {
+  :where(.product-card, .collection-card, .search-result) a:hover {
     text-decoration: underline;
   }
 
@@ -175,19 +176,13 @@
     object-fit: cover;
   }
 
-  :where(.collection-product__content,
-    .collection-card__content,
+  :where(.collection-card__content,
     .search-result__content) {
     padding-block: var(--space-4);
   }
 
-  :where(.collection-product__content, .collection-card__content)>*+* {
+  :where(.product-card__content, .collection-card__content)>*+* {
     margin-top: var(--space-2);
-  }
-
-  .collection-product h2 {
-    font-size: 1rem;
-    letter-spacing: 0;
   }
 
   .collection-card__content p:first-child {

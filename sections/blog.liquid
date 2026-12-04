@@ -5,7 +5,7 @@
   https://shopify.dev/docs/storefronts/themes/architecture/templates/blog
 {% endcomment %}
 
-<h1>{{ blog.title }}</h1>
+<h1 class="page-heading">{{ blog.title }}</h1>
 
 {% paginate blog.articles by 5 %}
   {% for article in blog.articles %}

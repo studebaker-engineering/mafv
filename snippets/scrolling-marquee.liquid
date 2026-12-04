@@ -1,0 +1,80 @@
+{% doc %}
+  Renders a continuous marquee from two identical visual groups.
+
+  @param {string} message - The text to display.
+{% enddoc %}
+
+{% capture marquee_messages %}
+  {% for repetition in (1..3) %}
+    <span class="scrolling-marquee__message text-overprint-light font-brush">{{ message | escape }}</span>
+  {% endfor %}
+{% endcapture %}
+
+<div class="scrolling-marquee">
+  <p class="visually-hidden">{{ message | escape }}</p>
+  <div class="scrolling-marquee__track" aria-hidden="true" dir="ltr">
+    <div class="scrolling-marquee__group">{{ marquee_messages }}</div>
+    <div class="scrolling-marquee__group">{{ marquee_messages }}</div>
+  </div>
+</div>
+
+{% stylesheet %}
+  @layer components {
+    .scrolling-marquee {
+      --marquee-gap: var(--space-4);
+      display: flex;
+      align-items: center;
+      background-color: var(--color-border);
+      color: var(--color-background);
+      font-size: var(--text-small);
+      border: 2px dashed var(--color-border);
+    }
+
+    .scrolling-marquee__track {
+      display: flex;
+      flex: 1;
+      min-inline-size: 0;
+      gap: var(--marquee-gap);
+      overflow: hidden;
+    }
+
+    .scrolling-marquee__group {
+      display: flex;
+      flex: none;
+      justify-content: space-around;
+      min-inline-size: 100%;
+      gap: var(--marquee-gap);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .scrolling-marquee__group {
+        animation: scrolling-marquee-slide 30s linear infinite;
+      }
+    }
+
+    @media (hover: hover) {
+      .scrolling-marquee:hover .scrolling-marquee__group {
+        animation-play-state: paused;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scrolling-marquee__group {
+        padding-inline: var(--space-2);
+        white-space: normal;
+      }
+
+      .scrolling-marquee__group + .scrolling-marquee__group,
+      .scrolling-marquee__message + .scrolling-marquee__message {
+        display: none;
+      }
+    }
+
+    @keyframes scrolling-marquee-slide {
+      to {
+        transform: translateX(calc(-100% - var(--marquee-gap)));
+      }
+    }
+  }
+{% endstylesheet %}

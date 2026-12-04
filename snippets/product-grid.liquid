@@ -1,0 +1,40 @@
+{% doc %}
+  Lays out product cards and pagination in a responsive grid.
+
+  @param {string} items - Rendered grid items and optional pagination markup.
+{% enddoc %}
+
+{% capture breakpoint_medium %}{% render 'breakpoint', name: 'medium' %}{% endcapture %}
+{% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
+
+<div class="product-grid">
+  {{ items }}
+</div>
+
+{% style %}
+  @layer components {
+    .product-grid {
+      margin-top: var(--space-3);
+      display: grid;
+      gap: var(--space-3);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product-grid > .pagination {
+      grid-column: 1 / -1;
+    }
+
+    @media (width > {{ breakpoint_medium }}) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: {{ breakpoint_large }}) {
+      .product-grid {
+        gap: var(--space-4);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+  }
+{% endstyle %}
