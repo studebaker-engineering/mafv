@@ -37,7 +37,7 @@
 
 {% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
 
-{% capture logo_sizes %}(max-width: {{ breakpoint_large }}) 80vw, 10rem{% endcapture %}
+{% capture logo_sizes %}(max-width: {{ breakpoint_large }}) 100vw, 10rem{% endcapture %}
 
 {% capture search_link %}
   {% liquid
@@ -170,7 +170,8 @@
     }
 
     .site-header {
-      --header-logo-width: 12rem;
+      --header-logo-width: 14rem;
+      --header-inline-padding: var(--space-5);
       --header-menu-background: var(--color-background);
       --header-menu-padding: var(--space-1);
       --header-link-font-size: 0.9rem;
@@ -178,7 +179,7 @@
       grid-template-columns: minmax(0, 1fr) min(45%, var(--header-logo-width)) minmax(0, 1fr);
       align-items: center;
       gap: var(--space-2) var(--space-3);
-      padding: var(--space-3) var(--space-5) var(--space-1);
+      padding: var(--space-3) var(--header-inline-padding) var(--space-1);
     }
 
     .site-header a {
@@ -422,15 +423,8 @@
     }
 
     @media (max-width: {{ breakpoint_large }}) {
-      html:has(.header__mobile-bar) {
-        --mobile-bar-offset: max(var(--space-3), env(safe-area-inset-bottom));
-        --mobile-bar-height: calc(var(--control-height) + 2 * (var(--space-1) + var(--header-menu-border-width)));
-        --mobile-bar-clearance: calc(var(--mobile-bar-height) + var(--mobile-bar-offset) + var(--space-3));
-        scroll-padding-block-end: var(--mobile-bar-clearance);
-      }
-
-      .storefront:has(.header__mobile-bar):not(:has(.footer__topper)) {
-        padding-block-end: var(--mobile-bar-clearance);
+      .site-header {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .header__brand {
@@ -438,11 +432,12 @@
       }
 
       .header__brand:has(img) {
-        width: 80vw;
+        width: 100%;
       }
 
       .header__brand img {
         width: 100%;
+        max-inline-size: 100%;
       }
 
       .header__actions {
@@ -450,10 +445,10 @@
       }
 
       .header__mobile-bar {
-        position: fixed;
+        grid-area: 1 / 1;
+        inset-block-start: var(--space-2);
+        margin-inline: calc(var(--space-1) - var(--header-inline-padding));
         z-index: 2;
-        inset: auto max(var(--space-3), env(safe-area-inset-right)) var(--mobile-bar-offset)
-          max(var(--space-3), env(safe-area-inset-left));
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
@@ -473,18 +468,18 @@
 
       .header__mobile-bar .header__shop-pane {
         position: absolute;
-        inset-block-end: calc(100% + var(--header-menu-border-width));
+        inset-block-start: calc(100% + var(--header-menu-border-width));
         inset-inline: calc(-1 * var(--header-menu-border-width));
         overflow: clip;
       }
 
       .header__mobile-bar .header__shop-links {
-        max-block-size: calc(100dvh - var(--mobile-bar-height) - var(--mobile-bar-offset) - var(--space-3));
+        max-block-size: calc(100dvh - var(--control-height));
         overflow-y: auto;
         gap: 0;
         padding: var(--space-3) var(--header-menu-padding) var(--header-menu-padding);
         border: var(--header-menu-border-width) dashed var(--color-border);
-        border-block-end: 0;
+        border-block-start: 0;
         background: var(--header-menu-background);
       }
 

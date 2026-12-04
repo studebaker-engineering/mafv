@@ -106,9 +106,7 @@ function initializeHeaderMenus(root) {
         }
 
         shopMenu.open = true;
-        const keyframes = mobileBar
-          ? [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }]
-          : [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }];
+        const keyframes = [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)" }];
         wipe = links.animate(keyframes, { duration: 200, easing: "ease-in-out", fill: "both" });
         wipe.onfinish = () => {
           if (expanded) return;
@@ -147,12 +145,6 @@ function initializeHeaderMenus(root) {
           if (!expanded || !(event.target instanceof Node) || shopMenu.contains(event.target)) return;
           setShopOpen(false, !mobileBar.contains(event.target));
         }, { signal });
-
-        document.addEventListener("scroll", () => {
-          if (!expanded || !mobileHeader.matches) return;
-          if (links?.contains(document.activeElement)) summary?.focus({ preventScroll: true });
-          setShopOpen(false);
-        }, { passive: true, signal });
 
         mobileHeader.addEventListener("change", () => {
           if (!mobileHeader.matches) setShopOpen(false, false);
