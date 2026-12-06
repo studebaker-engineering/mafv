@@ -11,7 +11,9 @@
   {% endfor %}
 </ul>
 
-{% stylesheet %}
+{% capture breakpoint_medium %}{% render 'breakpoint', name: 'medium' %}{% endcapture %}
+
+{% style %}
   @layer components {
     .cart-lines {
       display: grid;
@@ -20,5 +22,11 @@
       margin: 0;
       padding: 0;
     }
+
+    @media (width <= {{ breakpoint_medium }}) {
+      .cart-lines .cart-product-details {
+        align-self: start;
+      }
+    }
   }
-{% endstylesheet %}
+{% endstyle %}

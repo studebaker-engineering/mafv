@@ -32,7 +32,10 @@
   :where(button, input[type="submit"]):hover:enabled,
   .button:hover:not(:where([aria-current="page"])) {
     background: var(--color-surface);
-    color: var(--color-accent);
+
+    &:not(:where(.button--tertiary, .quantity-control > button)) {
+      color: var(--color-accent);
+    }
   }
 
   .button--tertiary {
@@ -133,6 +136,48 @@
     color: var(--color-border);
     background: var(--color-background);
     line-height: 1.4;
+  }
+
+  .quantity-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .quantity-control > button {
+    display: none;
+    font-size: 1.5rem;
+  }
+
+  .quantity-control > :is(button, input) {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+  }
+
+  .quantity-control:is([data-theme-assets='loaded'] [data-product-quantity], [data-cart-enhanced] .cart-quantity) {
+    grid-template-columns:
+      var(--quantity-step-width, minmax(0, 1fr))
+      minmax(0, 1.2fr)
+      var(--quantity-step-width, minmax(0, 1fr));
+
+    > button {
+      display: inline-flex;
+    }
+
+    > input {
+      appearance: textfield;
+    }
+
+    > input::-webkit-inner-spin-button,
+    > input::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
   }
 
   :where(input, textarea)::placeholder {

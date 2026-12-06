@@ -121,7 +121,7 @@
 
         <label class="visually-hidden" for="ProductQuantity-{{ section.id }}">{{ 'commerce.quantity' | t }}</label>
         <div class="product-form__purchase-row">
-          <div class="input-group product-quantity" data-product-quantity>
+          <div class="input-group quantity-control" data-product-quantity>
             <button
               class="text-overprint"
               type="button"
@@ -259,40 +259,6 @@
     .product-form__purchase-row [name='add'] {
       min-width: 0;
       overflow-wrap: anywhere;
-    }
-    .product-quantity {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      padding: 0;
-    }
-    .product-quantity button {
-      display: none;
-    }
-    [data-theme-assets='loaded'] .product-quantity {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
-    }
-    [data-theme-assets='loaded'] .product-quantity button {
-      display: inline-flex;
-    }
-    .product-quantity :is(button, input) {
-      width: 100%;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: inherit;
-      text-align: center;
-    }
-    .product-quantity button {
-      font-size: 1.5rem;
-    }
-    [data-theme-assets='loaded'] .product-quantity input {
-      appearance: textfield;
-    }
-    [data-theme-assets='loaded'] .product-quantity input::-webkit-inner-spin-button,
-    [data-theme-assets='loaded'] .product-quantity input::-webkit-outer-spin-button {
-      appearance: none;
-      margin: 0;
     }
     .product-variants {
       display: grid;

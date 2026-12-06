@@ -109,9 +109,9 @@
         assign quantity_limit = quantity_limit | minus: other_line_quantity | at_least: 0
       endif
     %}
-    <div class="cart-quantity">
+    <div class="input-group quantity-control cart-quantity">
       <button
-        class="cart-step"
+        class="text-overprint"
         type="button"
         aria-label="{{ 'cart.decrease_quantity' | t: item: item.title | escape }}"
         data-cart-action="decrease"
@@ -123,6 +123,7 @@
         {{ 'cart.quantity_for' | t: item: item.title | escape }}
       </label>
       <input
+        class="text-overprint"
         id="CartQuantity-{{ section_id }}-{{ line_index }}"
         type="number"
         name="updates[]"
@@ -145,7 +146,7 @@
         required
       >
       <button
-        class="cart-step"
+        class="text-overprint"
         type="button"
         aria-label="{{ 'cart.increase_quantity' | t: item: item.title | escape }}"
         data-cart-action="increase"
@@ -166,13 +167,12 @@
   @layer components {
     .cart-line {
       border: 1px dashed var(--color-border);
-      border-radius: var(--space-2);
       position: relative;
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       align-items: center;
       gap: var(--space-3);
-      padding: var(--space-2);
+      padding: var(--space-3) var(--space-2);
     }
 
     .cart-line .image {
@@ -192,6 +192,7 @@
     }
 
     .cart-product-title {
+      font-size: var(--text-large);
       text-decoration: none;
     }
 
@@ -225,55 +226,19 @@
       color: var(--color-muted);
     }
 
-    .cart-remove,
-    .cart-step {
-      inline-size: var(--space-6);
-    }
-
     .cart-remove {
       position: absolute;
       inset-block-start: var(--space-2);
       inset-inline-end: var(--space-2);
+      inline-size: var(--space-6);
       height: var(--space-6);
       min-height: 0;
       padding: 0;
     }
 
     .cart-quantity {
-      display: flex;
-      align-items: center;
-      gap: var(--space-1);
-    }
-
-    .cart-step {
-      flex-shrink: 0;
-      padding: 0;
-      border-color: transparent;
-      background: transparent;
-      color: var(--color-text);
-      font-size: var(--text-large);
-    }
-
-    .cart-step:hover:enabled {
-      background: var(--color-surface);
-      color: var(--color-text);
-    }
-
-    .cart-quantity input {
-      width: calc(var(--space-6) + var(--space-5));
-      min-inline-size: 0;
-      padding-inline: var(--space-2);
-      border-style: dashed;
-      text-align: center;
-    }
-
-    [data-cart-enhanced] .cart-quantity input {
-      appearance: textfield;
-    }
-
-    [data-cart-enhanced] .cart-quantity input::-webkit-inner-spin-button,
-    [data-cart-enhanced] .cart-quantity input::-webkit-outer-spin-button {
-      appearance: none;
+      --quantity-step-width: var(--space-6);
+      inline-size: 8rem;
     }
 
     .cart-line-price p {

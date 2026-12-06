@@ -56,6 +56,7 @@
     }
 
     .cart-column {
+      --control-radius: 0;
       container: cart / inline-size;
     }
 
@@ -71,8 +72,7 @@
 
     .cart-summary {
       border: 1px dashed var(--color-border);
-      border-radius: var(--space-2);
-      padding: clamp(var(--space-3), 4vw, var(--space-6));
+      padding: var(--space-2);
     }
 
     .cart-summary dl {
@@ -93,7 +93,6 @@
     .cart-form > button,
     .cart-continue {
       min-height: calc(var(--control-height) + var(--space-3));
-      border-radius: var(--space-2);
     }
 
     .cart-continue {
