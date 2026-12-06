@@ -33,15 +33,33 @@
     <nav class="footer__links" aria-label="{{ 'accessibility.footer_navigation' | t | escape }}">
       {% if has_link_groups %}
         {% for group in menu_links %}
+          {% assign group_handle = group.title | handleize %}
           <div class="footer__group">
             {% if group.links != blank %}
               <h2 class="footer__heading">{{ group.title | escape }}</h2>
               <hr class="footer__heading__divider" />
               <ul class="footer__list" role="list">
                 {% for link in group.links %}
+                  {% liquid
+                    assign open_in_new_tab = false
+                    if group_handle == 'connect'
+                      assign url_parts = link.url | downcase | split: '://'
+                      if url_parts.first == 'https' or url_parts.first == 'http'
+                        assign link_host = url_parts[1] | split: '/' | first | split: '?' | first | split: '#' | first
+                        case link_host
+                          when 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'
+                            assign open_in_new_tab = true
+                        endcase
+                      endif
+                    endif
+                  %}
                   <li>
                     <a
                       href="{{ link.url | escape }}"
+                      {% if open_in_new_tab %}
+                        target="_blank"
+                        rel="noopener"
+                      {% endif %}
                       {% if link.current %}
                         aria-current="page"
                       {% endif %}
