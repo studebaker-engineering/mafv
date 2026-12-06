@@ -1,0 +1,29 @@
+{% doc %}
+  Renders a footer menu link and opens Instagram and TikTok destinations in a new tab.
+
+  @param {link} link - Menu link to render
+{% enddoc %}
+
+{% liquid
+  assign open_in_new_tab = false
+  assign url_parts = link.url | downcase | split: '://'
+  if url_parts.first == 'https' or url_parts.first == 'http'
+    assign link_host = url_parts[1] | split: '/' | first | split: '?' | first | split: '#' | first
+    case link_host
+      when 'instagram.com', 'www.instagram.com', 'tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'
+        assign open_in_new_tab = true
+    endcase
+  endif
+%}
+<a
+  href="{{ link.url | escape }}"
+  {% if open_in_new_tab %}
+    target="_blank"
+    rel="noopener"
+  {% endif %}
+  {% if link.current %}
+    aria-current="page"
+  {% endif %}
+>
+  {{- link.title | escape -}}
+</a>
