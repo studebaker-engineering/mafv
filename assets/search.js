@@ -6,6 +6,7 @@ function initializeSearch(section) {
   const input = form?.querySelector('input[name="q"]');
   const type = form?.querySelector('input[name="type"]');
   const submitButton = form?.querySelector('button[type="submit"]');
+  const clearLink = form?.querySelector(".search-clear");
   const results = section.querySelector("[data-search-results]");
   const status = section.querySelector("[data-search-status]");
   const sectionId = section.dataset.searchSection;
@@ -81,6 +82,23 @@ function initializeSearch(section) {
     status.textContent = "";
     submitButton.hidden = true;
     timer = window.setTimeout(updateResults, searchDelay);
+  }
+
+  if (clearLink instanceof HTMLAnchorElement) {
+    const syncClearLink = () => {
+      clearLink.hidden = input.value.length === 0;
+    };
+
+    syncClearLink();
+    input.addEventListener("input", syncClearLink);
+    clearLink.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      input.value = "";
+      input.focus();
+      syncClearLink();
+      scheduleSearch();
+    });
   }
 
   input.addEventListener("compositionstart", cancelSearch);

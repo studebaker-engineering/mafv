@@ -39,7 +39,7 @@
 
   <div class="product-details">
     <div class="product-info">
-      <h1 class="page-heading">{{ product.title | escape }}</h1>
+      <h1 class="page-heading product-title">{{ product.title | escape }}</h1>
       <div class="product-status-tags">
         <p class="product-price text-overprint">
           {% if product.price_varies %}
@@ -58,7 +58,7 @@
       <div class="rte text-overprint-light product-description">{{ product.description }}</div>
     </div>
 
-    <div class="product-form">
+    <div class="product-form" data-product-variant-section="{{ section.id | escape }}">
       {% liquid
         assign current_variant = product.selected_or_first_available_variant
         assign cart_quantity = cart | item_count_for_variant: current_variant.id
@@ -79,7 +79,13 @@
           endif
         endif
       %}
-      <form action="{{ product.url }}" method="get" aria-labelledby="ProductVariant-{{ section.id }}">
+      <form
+        action="{{ product.url }}"
+        method="get"
+        aria-labelledby="ProductVariant-{{ section.id }}"
+        data-product-variants
+        tabindex="-1"
+      >
         <span id="ProductVariant-{{ section.id }}" class="text-overprint text-uppercase">
           {{- 'commerce.variant' | t | escape -}}
         </span>
@@ -228,6 +234,10 @@
       display: grid;
       gap: var(--space-3);
       min-width: 0;
+    }
+
+    .product-title {
+      font-size: var(--text-product-title);
     }
 
     .product-price,

@@ -7,6 +7,10 @@
 {% liquid
   assign search_type = search.types | first
   assign product_search = false
+  assign hide_clear = false
+  if search.terms == blank
+    assign hide_clear = true
+  endif
   if search.types.size == 1 and search_type == 'product'
     assign product_search = true
   endif
@@ -21,14 +25,18 @@
   <header class="search-container narrow-page-column">
     <h1 class="page-heading">{{ 'search.title' | t }}</h1>
     <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
-      <input
-        aria-label="{{ 'search.title' | t }}"
-        type="search"
-        size="50"
-        name="q"
-        value="{{ search.terms | escape }}"
-        placeholder="{{ 'search.placeholder' | t }}"
-      >
+      <div class="search-field">
+        <input
+          aria-label="{{ 'search.title' | t | escape }}"
+          type="search"
+          size="50"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ 'search.placeholder' | t | escape }}"
+        >
+        {% assign clear_label = 'search.clear' | t %}
+        {% render 'dismiss-link', url: routes.search_url, label: clear_label, class: 'search-clear', hidden: hide_clear %}
+      </div>
       <input type="hidden" name="type" value="product">
       <button type="submit" class="button--primary">{{ 'search.submit' | t }}</button>
     </form>
@@ -88,9 +96,30 @@
       max-inline-size: 100%;
     }
 
-    .search-form input {
+    .search-field {
       flex: 1 1 15rem;
+      min-inline-size: 0;
+      position: relative;
+    }
+
+    .search-field input {
       width: 100%;
+      appearance: none;
+    }
+
+    .search-field:has(.search-clear:not([hidden])) input {
+      padding-inline-end: calc(var(--space-6) + 2 * var(--space-2));
+    }
+
+    .search-field:has(.search-clear:not([hidden])) input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--space-2);
+      margin-block: auto;
     }
 
     .search-results,

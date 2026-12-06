@@ -54,27 +54,8 @@
         {% endif %}
       {% endunless %}
     {% endfor %}
-    <a
-      class="button button--tertiary button--rounded cart-remove"
-      href="{{ item.url_to_remove }}"
-      aria-label="{{ 'cart.remove_item' | t: item: item.title | escape }}"
-      data-cart-action="remove"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        width="16"
-        height="16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="4"
-        stroke-linecap="square"
-        aria-hidden="true"
-      >
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </a>
+    {% assign remove_label = 'cart.remove_item' | t: item: item.title %}
+    {% render 'dismiss-link', url: item.url_to_remove, label: remove_label, class: 'cart-remove', cart_action: 'remove' %}
     <div class="cart-line-price">
       <span class="visually-hidden">{{ 'cart.line_total' | t }}</span>
       {% if item.original_line_price != item.final_line_price %}
@@ -230,10 +211,6 @@
       position: absolute;
       inset-block-start: var(--space-2);
       inset-inline-end: var(--space-2);
-      inline-size: var(--space-6);
-      height: var(--space-6);
-      min-height: 0;
-      padding: 0;
     }
 
     .cart-quantity {

@@ -1,0 +1,42 @@
+{% doc %}
+  Renders a round cross control that navigates to its fallback URL.
+  @param {string} url - Fallback destination
+  @param {string} label - Accessible name
+  @param {string} [class] - Additional positioning class
+  @param {string} [cart_action] - Cart action for progressive enhancement
+  @param {boolean} [hidden] - Whether to initially hide the control
+{% enddoc %}
+
+<a
+  class="button button--tertiary button--rounded dismiss-link{% if class != blank %} {{ class | escape }}{% endif %}"
+  href="{{ url | escape }}"
+  aria-label="{{ label | escape }}"
+  {% if cart_action %}data-cart-action="{{ cart_action | escape }}"{% endif %}
+  {% if hidden %}hidden{% endif %}
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    width="16"
+    height="16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="4"
+    stroke-linecap="square"
+    aria-hidden="true"
+  >
+    <line x1="18" y1="6" x2="6" y2="18"></line>
+    <line x1="6" y1="6" x2="18" y2="18"></line>
+  </svg>
+</a>
+
+{% stylesheet %}
+  @layer components {
+    .dismiss-link {
+      inline-size: var(--space-6);
+      block-size: var(--space-6);
+      min-height: 0;
+      padding: 0;
+    }
+  }
+{% endstylesheet %}

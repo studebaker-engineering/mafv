@@ -33,6 +33,7 @@
     --text-body: 1rem;
     --text-large: 1.275rem;
     --text-title: clamp(2rem, 1.4rem + 2vw, 3.5rem);
+    --text-product-title: 3rem;
     --text-heading: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
     --leading-body: 1.6;
     --leading-heading: 1.15;
