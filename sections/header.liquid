@@ -35,9 +35,10 @@
   {% endif %}
 {% endcapture %}
 
-{% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
+{% capture breakpoint_wide %}{% render 'breakpoint', name: 'wide' %}{% endcapture %}
 
-{% capture logo_sizes %}(max-width: {{ breakpoint_large }}) 100vw, 10rem{% endcapture %}
+{% assign compact_header_width = '45rem' %}
+{% capture logo_sizes %}(max-width: {{ compact_header_width }}) 100vw, (max-width: {{ breakpoint_wide }}) {{ compact_header_width }}, 10rem{% endcapture %}
 
 {% capture search_link %}
   {% liquid
@@ -345,7 +346,7 @@
       text-decoration: none;
     }
 
-    @media (width > {{ breakpoint_large }}) {
+    @media (width > {{ breakpoint_wide }}) {
       .header__menu--desktop {
         display: flex;
         z-index: 2;
@@ -422,9 +423,11 @@
 
     }
 
-    @media (max-width: {{ breakpoint_large }}) {
+    @media (max-width: {{ breakpoint_wide }}) {
       .site-header {
         grid-template-columns: minmax(0, 1fr);
+        max-inline-size: {{ compact_header_width }};
+        margin-inline: auto;
       }
 
       .header__brand {

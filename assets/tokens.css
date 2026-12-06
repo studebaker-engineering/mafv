@@ -50,6 +50,7 @@
     --storefront-inline-padding: var(--space-4);
     --page-margin: clamp(1rem, 4vw, 3rem);
     --reading-width: 100%;
+    --search-cart-width: 40rem;
     --section-space: clamp(2.5rem, 6vw, 5rem);
     --grid-gap: clamp(1rem, 3vw, 2rem);
     --header-drawer-width: min(82vw, 22rem);

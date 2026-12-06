@@ -1,4 +1,4 @@
-const headerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-large").trim();
+const headerBreakpoint = getComputedStyle(document.documentElement).getPropertyValue("--breakpoint-wide").trim();
 const mobileHeader = window.matchMedia(`(max-width: ${headerBreakpoint})`);
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 /** @type {WeakSet<Element>} */

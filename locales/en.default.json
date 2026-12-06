@@ -25,7 +25,7 @@
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
-    "update": "Update",
+    "update": "Update cart",
     "remove": "Remove",
     "empty": "Your cart is empty.",
     "continue_shopping": "Continue shopping",
@@ -39,7 +39,13 @@
     "total": "Estimated total",
     "taxes_shipping": "Taxes and shipping are calculated at checkout.",
     "taxes_included_shipping": "Taxes included. Shipping is calculated at checkout.",
-    "quantity_remove": "Set quantity to 0 to remove this item."
+    "quantity_remove": "Set quantity to 0 to remove this item.",
+    "decrease_quantity": "Decrease quantity for {{ item }}",
+    "increase_quantity": "Increase quantity for {{ item }}",
+    "update_success": "Cart updated.",
+    "update_error": "We couldn’t update your cart. Please check your quantities and try again.",
+    "refresh_error": "We couldn’t confirm your cart. Reload it before making more changes.",
+    "refresh": "Reload cart"
   },
   "customers": {
     "account": {

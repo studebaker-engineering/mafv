@@ -19,7 +19,7 @@
   {% endif %}
 >
   <header class="search-container">
-    <h1 class="page-heading font-cooper">{{ 'search.title' | t }}</h1>
+    <h1 class="page-heading">{{ 'search.title' | t }}</h1>
     <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
       <input
         aria-label="{{ 'search.title' | t }}"
@@ -82,7 +82,7 @@
     }
 
     .search-container > h1 {
-      max-width: 40rem;
+      max-width: var(--search-cart-width);
       text-align: left;
     }
 
@@ -90,7 +90,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-3);
-      max-width: 40rem;
+      max-width: var(--search-cart-width);
     }
 
     .search-form input {

@@ -1,51 +1,49 @@
-{% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
-{% endcomment %}
-
-<h1 class="page-heading">{{ 'cart.title' | t }}</h1>
-
-{% if cart.empty? %}
-  <p>{{ 'cart.empty' | t }}</p>
-  <a href="{{ routes.all_products_collection_url }}">{{ 'cart.continue_shopping' | t }}</a>
-{% else %}
-  <form action="{{ routes.cart_url }}" method="post" class="cart-form" data-cart-quantity-form>
-    <div class="cart-table-scroll" role="region" aria-label="{{ 'cart.items' | t }}" tabindex="0">
-      <table class="cart-table">
-        <caption>{{ 'cart.items' | t }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ 'cart.product' | t }}</th>
-            <th scope="col">{{ 'commerce.price' | t }}</th>
-            <th scope="col">{{ 'commerce.quantity' | t }}</th>
-            <th scope="col">{{ 'cart.line_total' | t }}</th>
-          </tr>
-        </thead>
-        <tbody>
+<div
+  class="cart-column"
+  data-cart-section="{{ section.id | escape }}"
+  data-cart-update-url="{{ routes.cart_update_url | append: '.js' | escape }}"
+>
+  <h1 class="page-heading" tabindex="-1">{{ 'cart.title' | t }}</h1>
+  <p
+    class="visually-hidden"
+    role="status"
+    data-cart-status
+    data-update-success="{{ 'cart.update_success' | t | escape }}"
+    data-update-error="{{ 'cart.update_error' | t | escape }}"
+    data-refresh-error="{{ 'cart.refresh_error' | t | escape }}"
+  ></p>
+  <a href="{{ routes.cart_url }}" data-cart-refresh hidden>{{ 'cart.refresh' | t }}</a>
+  <div data-cart-content data-cart-count="{{ cart.item_count }}">
+    {% if cart.empty? %}
+      <div class="cart-empty">
+        <p>{{ 'cart.empty' | t }}</p>
+        <a class="button button--tertiary cart-continue" href="{{ routes.all_products_collection_url }}">
+          {{ 'cart.continue_shopping' | t }}
+        </a>
+      </div>
+    {% else %}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-form" data-cart-quantity-form>
+        <ul class="cart-lines" role="list" aria-label="{{ 'cart.items' | t | escape }}">
           {% for item in cart.items %}
-            <tr>
-              <th scope="row">
-                {% if item.image %}
-                  {% liquid
-                    assign image_loading = 'lazy'
-                    if forloop.index <= 4
-                      assign image_loading = 'eager'
-                    endif
-                    assign image_alt = item.image.alt | default: ''
-                  %}
-                  <a href="{{ item.url }}" aria-label="{{ item.product.title | default: item.title | escape }}">
-                    {% render 'image',
-                      image: item.image,
-                      width: 288,
-                      widths: '96, 144, 192',
-                      sizes: '6rem',
-                      alt: image_alt,
-                      loading: image_loading
-                    %}
-                  </a>
-                {% endif %}
+            <li class="cart-line" data-cart-line>
+              {% if item.image %}
+                {% liquid
+                  assign image_loading = 'lazy'
+                  if forloop.index <= 4
+                    assign image_loading = 'eager'
+                  endif
+                  assign image_alt = item.image.alt | default: ''
+                %}
+                {% render 'image',
+                  image: item.image,
+                  width: 192,
+                  widths: '64, 96, 128, 192',
+                  sizes: '4rem',
+                  alt: image_alt,
+                  loading: image_loading
+                %}
+              {% endif %}
+              <div class="cart-product-details">
                 <a href="{{ item.url }}">{{ item.product.title | default: item.title | escape }}</a>
                 {% assign variant_title = item.variant.title | default: item.variant_title %}
                 {% if variant_title != blank %}
@@ -70,200 +68,268 @@
                   {% endunless %}
                 {% endfor %}
                 <a
+                  class="cart-remove"
                   href="{{ item.url_to_remove }}"
                   aria-label="{{ 'cart.remove_item' | t: item: item.title | escape }}"
-                >{{ 'cart.remove' | t }}</a>
-              </th>
-              <td>
-                {% if item.original_price != item.final_price %}
-                  <p>{{ 'commerce.original_price' | t }}: <s>{{ item.original_price | money }}</s></p>
-                  <p>{{ 'commerce.sale_price' | t }}: {{ item.final_price | money }}</p>
-                {% else %}
-                  {{ item.final_price | money }}
-                {% endif %}
-                {% if item.unit_price_measurement %}
-                  <p>{{ 'commerce.unit_price' | t }}: {{ item.unit_price | unit_price_with_measurement: item.unit_price_measurement }}</p>
-                {% endif %}
-              </td>
-              <td>
-                {% liquid
-                  capture quantity_limit
-                    render 'variant-quantity-limit', variant: item.variant
-                  endcapture
-                  assign quantity_limit = quantity_limit | strip
-                  assign variant_quantity_limit = quantity_limit
-                  assign variant_cart_quantity = cart | item_count_for_variant: item.variant_id
-                  assign other_line_quantity = variant_cart_quantity | minus: item.quantity
-                  if quantity_limit != blank
-                    assign quantity_limit = quantity_limit | minus: other_line_quantity | at_least: 0
-                  endif
-                %}
-                <label for="CartQuantity-{{ section.id }}-{{ forloop.index }}">
-                  {{ 'cart.quantity_for' | t: item: item.title | escape }}
-                </label>
-                <input
-                  id="CartQuantity-{{ section.id }}-{{ forloop.index }}"
-                  type="number"
-                  name="updates[]"
-                  min="0"
-                  step="1"
-                  {% if quantity_limit != blank %}max="{{ quantity_limit }}"{% endif %}
-                  value="{{ item.quantity }}"
-                  data-quantity-variant="{{ item.variant_id }}"
-                  data-quantity-limit="{{ variant_quantity_limit }}"
-                  data-quantity-minimum="{{ item.variant.quantity_rule.min | default: 1 }}"
-                  data-quantity-increment="{{ item.variant.quantity_rule.increment | default: 1 }}"
-                  data-quantity-rule-error="{{ 'commerce.quantity_cart_rule_error' | t: minimum: item.variant.quantity_rule.min, increment: item.variant.quantity_rule.increment | escape }}"
-                  data-quantity-limit-error="{{ 'commerce.quantity_cart_limit_error' | t: quantity: variant_quantity_limit | escape }}"
-                  aria-describedby="CartQuantityHelp-{{ section.id }}-{{ forloop.index }}"
-                  required
+                  data-cart-action="remove"
                 >
-                <p id="CartQuantityHelp-{{ section.id }}-{{ forloop.index }}">
+                  <span aria-hidden="true">×</span>
+                </a>
+                <div class="cart-line-purchase">
+                  <div class="cart-line-price">
+                    <span class="visually-hidden">{{ 'cart.line_total' | t }}</span>
+                    {% if item.original_line_price != item.final_line_price %}
+                      <p>{{ 'commerce.original_price' | t }}: <s>{{ item.original_line_price | money }}</s></p>
+                      <p>{{ 'commerce.sale_price' | t }}: {{ item.final_line_price | money }}</p>
+                    {% else %}
+                      {{ item.final_line_price | money }}
+                    {% endif %}
+                    {% for discount in item.line_level_discount_allocations %}
+                      <p>{{ discount.discount_application.title | escape }}: -{{ discount.amount | money }}</p>
+                    {% endfor %}
+                    {% if item.unit_price_measurement %}
+                      <p>{{ 'commerce.unit_price' | t }}: {{ item.unit_price | unit_price_with_measurement: item.unit_price_measurement }}</p>
+                    {% endif %}
+                  </div>
+                  {% liquid
+                    capture quantity_limit
+                      render 'variant-quantity-limit', variant: item.variant
+                    endcapture
+                    assign quantity_limit = quantity_limit | strip
+                    assign variant_quantity_limit = quantity_limit
+                    assign variant_cart_quantity = cart | item_count_for_variant: item.variant_id
+                    assign other_line_quantity = variant_cart_quantity | minus: item.quantity
+                    if quantity_limit != blank
+                      assign quantity_limit = quantity_limit | minus: other_line_quantity | at_least: 0
+                    endif
+                  %}
+                  <div class="cart-quantity">
+                    <button
+                      class="cart-step"
+                      type="button"
+                      aria-label="{{ 'cart.decrease_quantity' | t: item: item.title | escape }}"
+                      data-cart-action="decrease"
+                      hidden
+                    >−</button>
+                    <label class="visually-hidden" for="CartQuantity-{{ section.id }}-{{ forloop.index }}">
+                      {{ 'cart.quantity_for' | t: item: item.title | escape }}
+                    </label>
+                    <input
+                      id="CartQuantity-{{ section.id }}-{{ forloop.index }}"
+                      type="number"
+                      name="updates[]"
+                      data-cart-line-key="{{ item.key | escape }}"
+                      min="0"
+                      step="1"
+                      {% if quantity_limit != blank %}max="{{ quantity_limit }}"{% endif %}
+                      value="{{ item.quantity }}"
+                      data-quantity-variant="{{ item.variant_id }}"
+                      data-quantity-limit="{{ variant_quantity_limit }}"
+                      data-quantity-minimum="{{ item.variant.quantity_rule.min | default: 1 }}"
+                      data-quantity-increment="{{ item.variant.quantity_rule.increment | default: 1 }}"
+                      data-quantity-rule-error="{{ 'commerce.quantity_cart_rule_error' | t: minimum: item.variant.quantity_rule.min, increment: item.variant.quantity_rule.increment | escape }}"
+                      data-quantity-limit-error="{{ 'commerce.quantity_cart_limit_error' | t: quantity: variant_quantity_limit | escape }}"
+                      aria-describedby="CartQuantityHelp-{{ section.id }}-{{ forloop.index }}"
+                      required
+                    >
+                    <button
+                      class="cart-step"
+                      type="button"
+                      aria-label="{{ 'cart.increase_quantity' | t: item: item.title | escape }}"
+                      data-cart-action="increase"
+                      hidden
+                    >+</button>
+                  </div>
+                </div>
+                <p class="cart-quantity-help" id="CartQuantityHelp-{{ section.id }}-{{ forloop.index }}">
                   {% if quantity_limit != blank %}
                     {{ 'commerce.quantity_maximum_cart' | t: quantity: quantity_limit }}
                   {% endif %}
                   {{ 'cart.quantity_remove' | t }}
                 </p>
-              </td>
-              <td>
-                {% if item.original_line_price != item.final_line_price %}
-                  <p>{{ 'commerce.original_price' | t }}: <s>{{ item.original_line_price | money }}</s></p>
-                  <p>{{ 'commerce.sale_price' | t }}: {{ item.final_line_price | money }}</p>
-                {% else %}
-                  {{ item.final_line_price | money }}
-                {% endif %}
-                {% for discount in item.line_level_discount_allocations %}
-                  <p>{{ discount.discount_application.title | escape }}: -{{ discount.amount | money }}</p>
-                {% endfor %}
-              </td>
-            </tr>
+              </div>
+            </li>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <div class="cart-summary">
-
-      <dl>
-        <dt>{{ 'cart.subtotal' | t }}</dt>
-        <dd>{{ cart.items_subtotal_price | money_with_currency }}</dd>
-        {% for discount in cart.cart_level_discount_applications %}
-          <dt>{{ 'cart.discount' | t }}: {{ discount.title | escape }}</dt>
-          <dd>-{{ discount.total_allocated_amount | money_with_currency }}</dd>
-        {% endfor %}
-        <dt>{{ 'cart.total' | t }}</dt>
-        <dd>{{ cart.total_price | money_with_currency }}</dd>
-      </dl>
-      {% if cart.taxes_included %}
-        <p>{{ 'cart.taxes_included_shipping' | t }}</p>
-      {% else %}
-        <p>{{ 'cart.taxes_shipping' | t }}</p>
-      {% endif %}
-      <div class="cart-actions">
-        <button type="submit" name="update">{{ 'cart.update' | t }}</button>
-        <button type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
-      </div>
-    </div>
-  </form>
-{% endif %}
+        </ul>
+        <div class="cart-summary">
+          <dl>
+            <dt>{{ 'cart.subtotal' | t }}</dt>
+            <dd>{{ cart.items_subtotal_price | money_with_currency }}</dd>
+            {% for discount in cart.cart_level_discount_applications %}
+              <dt>{{ 'cart.discount' | t }}: {{ discount.title | escape }}</dt>
+              <dd>-{{ discount.total_allocated_amount | money_with_currency }}</dd>
+            {% endfor %}
+            <dt>{{ 'cart.total' | t }}</dt>
+            <dd>{{ cart.total_price | money_with_currency }}</dd>
+          </dl>
+          {% if cart.taxes_included %}
+            <p>{{ 'cart.taxes_included_shipping' | t }}</p>
+          {% else %}
+            <p>{{ 'cart.taxes_shipping' | t }}</p>
+          {% endif %}
+        </div>
+        <button class="button--tertiary" type="submit" name="update">{{ 'cart.update' | t }}</button>
+        <button class="button--primary" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+        <a class="button button--tertiary cart-continue" href="{{ routes.all_products_collection_url }}">
+          {{ 'cart.continue_shopping' | t }}
+        </a>
+      </form>
+    {% endif %}
+  </div>
+</div>
 
 {% stylesheet %}
   @layer sections {
     .cart-section {
-      padding: var(--section-space) var(--page-margin);
+      padding-inline: var(--space-5);
     }
 
-    .cart-form {
-      display: grid;
-      gap: var(--space-6);
-    }
-    .cart-table-scroll {
-      overflow-x: auto;
-    }
-    .cart-table {
+    .cart-column {
       width: 100%;
-      border-collapse: collapse;
-      text-align: start;
-      font-size: var(--text-small);
+      max-width: var(--search-cart-width);
+      margin-inline: auto;
     }
-    .cart-table caption {
-      text-align: start;
-      padding-bottom: var(--space-4);
-      color: var(--color-muted);
+
+    .cart-column > .page-heading {
+      margin-block-end: var(--space-5);
     }
-    .cart-table :where(th, td) {
-      padding: var(--space-5) var(--space-4);
-      border-bottom: 1px solid var(--color-border);
-      vertical-align: top;
-      text-align: start;
-    }
-    .cart-table thead th {
-      font-weight: 500;
-      color: var(--color-muted);
-    }
-    .cart-table th[scope="row"] {
-      min-width: 12rem;
-      font-weight: 400;
-    }
-    .cart-table th[scope="row"] > * + * {
-      margin-top: var(--space-2);
-    }
-    .cart-table th .image {
-      width: 6rem;
-      margin-bottom: var(--space-3);
-      background: var(--color-surface);
-    }
-    .cart-table td {
-      min-width: 8rem;
-    }
-    .cart-table td:has(input) {
-      min-width: 12rem;
-    }
-    .cart-table label {
-      font-weight: 400;
-    }
-    .cart-table input {
-      width: 5.5rem;
-      margin-block: var(--space-2);
-    }
-    .cart-table p {
-      color: var(--color-muted);
-    }
-    .cart-summary {
-      width: min(100%, 26rem);
-      justify-self: end;
+
+    .cart-form,
+    .cart-empty,
+    .cart-lines {
       display: grid;
-      gap: var(--space-5);
+      gap: var(--space-3);
     }
+
+    .cart-lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cart-line,
+    .cart-summary {
+      border: 1px dashed var(--color-border);
+      border-radius: var(--space-2);
+      padding: clamp(var(--space-3), 4vw, var(--space-6));
+    }
+
+    .cart-line {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .cart-line .image {
+      flex: none;
+      width: 4rem;
+    }
+
+    .cart-product-details {
+      flex: 1;
+      display: grid;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .cart-product-details > a:first-child {
+      margin-inline-end: var(--control-height);
+    }
+
+    .cart-quantity-help {
+      color: var(--color-muted);
+    }
+
+    .cart-remove {
+      position: absolute;
+      inset-block-start: var(--space-2);
+      inset-inline-end: var(--space-2);
+      display: grid;
+      place-items: center;
+      width: var(--control-height);
+      height: var(--control-height);
+      border-radius: 50%;
+      background: var(--color-surface);
+      font-size: var(--text-heading);
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .cart-line-purchase,
+    .cart-quantity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .cart-line-purchase {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .cart-step {
+      width: var(--control-height);
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--color-text);
+      font-size: var(--text-large);
+    }
+
+    .cart-step:hover:enabled,
+    .cart-remove:hover {
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+
+    .cart-quantity input {
+      width: 4rem;
+      padding-inline: var(--space-2);
+      border-style: dashed;
+      text-align: center;
+    }
+
+    [data-cart-enhanced] .cart-quantity input {
+      appearance: textfield;
+    }
+
+    [data-cart-enhanced] .cart-quantity input::-webkit-inner-spin-button,
+    [data-cart-enhanced] .cart-quantity input::-webkit-outer-spin-button {
+      appearance: none;
+    }
+
     .cart-summary dl {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-3);
+      gap: var(--space-2) var(--space-4);
     }
+
     .cart-summary dd {
       text-align: end;
     }
-    .cart-summary dt:last-of-type,
-    .cart-summary dd:last-of-type {
-      font-weight: 600;
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--color-border);
-    }
+
     .cart-summary > p {
+      margin-block-start: var(--space-2);
+    }
+
+    .cart-summary > p,
+    .cart-quantity-help,
+    .cart-line-price p {
       font-size: var(--text-small);
-      color: var(--color-muted);
     }
-    .cart-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
+
+    .cart-form > button,
+    .cart-continue {
+      min-height: calc(var(--control-height) + var(--space-3));
+      border-radius: var(--space-2);
     }
-    .cart-actions button {
-      flex: 1;
-    }
-    .cart-actions [name="update"] {
+
+    .cart-continue,
+    .cart-continue:hover:not(:where([aria-current="page"])) {
       background: var(--color-surface);
+      border-color: transparent;
       color: var(--color-text);
-      border-color: var(--color-border);
     }
   }
 {% endstylesheet %}
