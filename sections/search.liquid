@@ -18,7 +18,7 @@
     {% unless product_search %}data-search-needs-update{% endunless %}
   {% endif %}
 >
-  <header class="search-container">
+  <header class="search-container narrow-page-column">
     <h1 class="page-heading">{{ 'search.title' | t }}</h1>
     <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
       <input
@@ -73,7 +73,7 @@
 {% stylesheet %}
   @layer sections {
     .search-container {
-      padding: 0 var(--space-5);
+      inline-size: calc(100% - 2 * var(--space-5));
       margin-bottom: var(--space-3);
       display: flex;
       flex-direction: column;
@@ -81,16 +81,11 @@
       gap: var(--space-3);
     }
 
-    .search-container > h1 {
-      max-width: var(--search-cart-width);
-      text-align: left;
-    }
-
     .search-form {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-3);
-      max-width: var(--search-cart-width);
+      max-inline-size: 100%;
     }
 
     .search-form input {

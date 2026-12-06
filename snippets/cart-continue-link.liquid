@@ -1,0 +1,7 @@
+{% doc %}
+  Renders the cart's Continue shopping link to the all-products collection.
+{% enddoc %}
+
+<a class="button button--tertiary button--overprint cart-continue" href="{{ routes.all_products_collection_url | escape }}">
+  {{- 'cart.continue_shopping' | t | escape_once -}}
+</a>

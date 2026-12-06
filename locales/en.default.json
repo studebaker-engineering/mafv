@@ -24,11 +24,11 @@
   },
   "cart": {
     "checkout": "Checkout",
-    "title": "Cart",
+    "title": "Your Cart",
     "update": "Update cart",
     "remove": "Remove",
     "empty": "Your cart is empty.",
-    "continue_shopping": "Continue shopping",
+    "continue_shopping": "Continue Shopping",
     "items": "Cart items",
     "product": "Product",
     "line_total": "Total",
@@ -36,15 +36,14 @@
     "remove_item": "Remove {{ item }}",
     "subtotal": "Subtotal",
     "discount": "Discount",
-    "total": "Estimated total",
-    "taxes_shipping": "Taxes and shipping are calculated at checkout.",
-    "taxes_included_shipping": "Taxes included. Shipping is calculated at checkout.",
-    "quantity_remove": "Set quantity to 0 to remove this item.",
+    "total_after_discounts": "Total after discounts",
+    "taxes_shipping": "Taxes & shipping calculated at checkout",
+    "taxes_included_shipping": "Taxes included. Shipping calculated at checkout",
     "decrease_quantity": "Decrease quantity for {{ item }}",
     "increase_quantity": "Increase quantity for {{ item }}",
     "update_success": "Cart updated.",
-    "update_error": "We couldn’t update your cart. Please check your quantities and try again.",
-    "refresh_error": "We couldn’t confirm your cart. Reload it before making more changes.",
+    "update_error": "We couldn't update your cart. Please check your quantities and try again.",
+    "refresh_error": "We couldn't confirm your cart. Reload it before making more changes.",
     "refresh": "Reload cart"
   },
   "customers": {
@@ -75,9 +74,6 @@
     "password": "Password",
     "enter": "Enter"
   },
-  "marquee": {
-    "farewell": "Thanks for visiting!"
-  },
   "search": {
     "navigation_title": "Search",
     "title": "Search MAFV",
@@ -98,7 +94,7 @@
     "quantity": "Quantity",
     "decrease_quantity": "Decrease quantity",
     "increase_quantity": "Increase quantity",
-    "variant": "Size:",
+    "variant": "Size",
     "add_to_cart": "Add to cart",
     "adding_to_cart": "Adding to cart…",
     "quantity_rules": "Minimum: {{ minimum }}. Increments of {{ increment }}.",
@@ -118,6 +114,7 @@
     "shop": "Shop All",
     "about": "About",
     "contact": "Contact",
+    "cart": "Cart",
     "menu": "Menu",
     "open_menu": "Open menu",
     "close_menu": "Close"

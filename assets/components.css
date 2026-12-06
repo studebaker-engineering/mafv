@@ -21,8 +21,8 @@
   }
 
   .button--secondary {
-    --button-accent: var(--color-accent-2);
-    border-color: var(--button-accent);
+    --button-background: var(--color-accent-2);
+    border-color: var(--button-background);
   }
 
   .button--primary {
@@ -36,32 +36,36 @@
   }
 
   .button--tertiary {
+    --button-background: var(--color-background);
     border: 2px dashed var(--color-border);
-    background-color: var(--color-background);
+  }
+
+  .button--rounded {
+    border-radius: 9999px;
+  }
+
+  :is(.button--primary, .button--secondary, .button--overprint) {
+    font-weight: 400;
+    -webkit-text-stroke: 2px currentColor;
+    paint-order: stroke fill;
+  }
+
+  :is(.button--primary, .button--secondary, .button--tertiary) {
+    background-color: var(--button-background, var(--color-accent));
     color: var(--color-border);
 
-    &:hover:not(:disabled, [aria-disabled="true"]) {
-      background-color: var(--color-surface);
+    &:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-current="page"]) {
+      background-color: var(--button-background, var(--color-accent));
+      background-color: oklch(from var(--button-background, var(--color-accent)) calc(l - var(--button-hover-lightness-drop)) c h);
       color: var(--color-border);
     }
   }
 
   :is(.button--primary, .button--secondary) {
-    background-color: var(--button-accent, var(--color-accent));
-    color: var(--color-border);
-    font-weight: 400;
     text-transform: uppercase;
-    -webkit-text-stroke: 2px currentColor;
-    paint-order: stroke fill;
-
-    &:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [aria-current="page"]) {
-      background-color: var(--button-accent, var(--color-accent));
-      background-color: oklch(from var(--button-accent, var(--color-accent)) calc(l - var(--button-hover-lightness-drop)) c h);
-      color: var(--color-border);
-    }
 
     &[aria-busy="true"] {
-      background-color: var(--button-accent, var(--color-accent));
+      background-color: var(--button-background, var(--color-accent));
       color: var(--color-border);
       cursor: progress;
     }

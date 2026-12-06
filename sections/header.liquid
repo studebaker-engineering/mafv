@@ -69,13 +69,13 @@
 <a
   class="header__link header__cart"
   href="{{ routes.cart_url }}"
-  aria-label="{{ 'cart.title' | t | escape }}"
+  aria-label="{{ 'navigation.cart' | t | escape }}"
   {% if request.page_type == 'cart' %}
     aria-current="page"
   {% endif %}
 >
   <span class="header__cart-label">
-    {{- 'cart.title' | t -}}
+    {{- 'navigation.cart' | t | escape -}}
     <span class="header__cart-count">{{ cart.item_count }}</span>
   </span>
 </a>

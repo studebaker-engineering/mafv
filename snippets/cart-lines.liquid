@@ -1,0 +1,24 @@
+{% doc %}
+  Lays out the cart lines inside the cart update form.
+
+  @param cart - Cart whose lines are rendered in order.
+  @param {string} section_id - Section ID used to namespace quantity controls.
+{% enddoc %}
+
+<ul class="cart-lines" role="list" aria-label="{{ 'cart.items' | t | escape }}">
+  {% for item in cart.items %}
+    {% render 'cart-line', item: item, cart: cart, section_id: section_id, line_index: forloop.index %}
+  {% endfor %}
+</ul>
+
+{% stylesheet %}
+  @layer components {
+    .cart-lines {
+      display: grid;
+      gap: var(--space-3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+{% endstylesheet %}

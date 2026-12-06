@@ -43,6 +43,17 @@
     paint-order: stroke fill;
   }
 
+  .narrow-page-column {
+    inline-size: 100%;
+    max-inline-size: var(--search-cart-width);
+    margin-inline: auto;
+  }
+
+  .narrow-page-column > .page-heading {
+    margin-block-start: var(--space-3);
+    text-align: center;
+  }
+
   h2 {
     font-size: var(--text-heading);
     letter-spacing: -0.025em;
@@ -99,7 +110,7 @@
     padding: var(--section-space) var(--page-margin) !important;
   }
 
-  .content-page > .rte,
+  .content-page>.rte,
   .site-main--privacy-policy .shopify-policy__body {
     margin-block-start: var(--space-6);
   }
