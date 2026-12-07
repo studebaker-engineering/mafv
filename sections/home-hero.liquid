@@ -1,0 +1,106 @@
+{% capture breakpoint_large %}{% render 'breakpoint', name: 'large' %}{% endcapture %}
+{% assign prints_fallback_url = routes.collections_url | append: '/prints' %}
+{% assign prints_url = collections.prints.url | default: prints_fallback_url %}
+
+<div class="home-hero">
+  <div class="home-hero__backdrop" aria-hidden="true">
+    {% assign backdrop_images = '01.png,02.png,03.png' | split: ',' %}
+    {% for backdrop_image in backdrop_images %}
+      <img src="{{ backdrop_image | asset_url }}" alt="" width="800" height="1000">
+    {% endfor %}
+  </div>
+  <img
+    class="home-hero__image"
+    src="{{ 'raw-gang.png' | asset_url }}"
+    alt="{{ 'home.hero_alt' | t | escape }}"
+    width="1162"
+    height="761"
+    fetchpriority="high"
+  >
+  <a class="button button--primary button-lg home-hero__enter" href="{{ prints_url | escape }}">
+    <span>
+      {%- assign enter_words = 'home.enter' | t | split: ' ' -%}
+      {%- for word in enter_words -%}
+        <span class="home-hero__enter-initial">{{ word | slice: 0 | escape }}</span>
+        {{- word | slice: 1, word.size | escape -}}
+        {%- unless forloop.last %} {% endunless -%}
+      {%- endfor -%}
+    </span>
+  </a>
+</div>
+
+{% stylesheet %}
+  @layer sections {
+    .home-hero {
+      position: relative;
+      isolation: isolate;
+      min-height: 90vh;
+    }
+
+    .home-hero__backdrop {
+      position: absolute;
+      z-index: -1;
+      inset: 8% 6%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--space-3);
+      pointer-events: none;
+    }
+
+    .home-hero__backdrop img {
+      inline-size: 100%;
+      border: 2px dashed var(--color-border);
+      background-color: var(--color-accent-2);
+    }
+
+    .home-hero__backdrop img:first-child {
+      rotate: -5deg;
+    }
+
+    .home-hero__backdrop img:last-child {
+      rotate: 5deg;
+    }
+
+    .home-hero__image {
+      inline-size: 100%;
+      max-inline-size: 60vw;
+      margin-inline: auto;
+    }
+
+    .home-hero__enter {
+      position: absolute;
+      inset: 0;
+      inline-size: max-content;
+      block-size: max-content;
+      max-inline-size: 100%;
+      margin: auto;
+    }
+
+    .home-hero__enter-initial {
+      font-family: var(--font-brush);
+      font-size: calc(1em + 0.5rem);
+    }
+
+    .home-hero__enter-initial ~ .home-hero__enter-initial {
+      padding-inline-start: var(--space-1);
+    }
+  }
+{% endstylesheet %}
+
+{% style %}
+  @layer sections {
+    @media (max-width: {{ breakpoint_large }}) {
+      .home-hero__image {
+      }
+    }
+  }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "t:general.home_hero",
+  "settings": [],
+  "presets": [{ "name": "t:general.home_hero" }]
+}
+{% endschema %}

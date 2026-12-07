@@ -7,7 +7,7 @@
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    background: var(--color-background);
+    background: var(--color-accent-2);
     color: var(--color-text);
   }
 
@@ -49,7 +49,7 @@
     margin-inline: auto;
   }
 
-  .narrow-page-column > .page-heading {
+  .narrow-page-column>.page-heading {
     margin-block-start: var(--space-3);
     text-align: center;
   }

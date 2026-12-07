@@ -47,6 +47,10 @@
     border-radius: 9999px;
   }
 
+  .button-lg {
+    font-size: var(--text-large);
+  }
+
   :is(.button--primary, .button--secondary, .button--overprint) {
     font-weight: 400;
     -webkit-text-stroke: 2px currentColor;

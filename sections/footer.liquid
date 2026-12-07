@@ -35,7 +35,7 @@
         {% for group in menu_links %}
           <div class="footer__group">
             {% if group.links != blank %}
-              <h2 class="footer__heading">{{ group.title | escape }}</h2>
+              <h2 class="footer__heading text-overprint-light">{{ group.title | escape }}</h2>
               <hr class="footer__heading__divider" />
               <ul class="footer__list" role="list">
                 {% for link in group.links %}
@@ -43,7 +43,7 @@
                 {% endfor %}
               </ul>
             {% else %}
-              <h2 class="footer__heading">
+              <h2 class="footer__heading text-overprint-light">
                 {% render 'footer-link', link: group %}
               </h2>
             {% endif %}

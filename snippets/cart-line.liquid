@@ -55,7 +55,12 @@
       {% endunless %}
     {% endfor %}
     {% assign remove_label = 'cart.remove_item' | t: item: item.title %}
-    {% render 'dismiss-link', url: item.url_to_remove, label: remove_label, class: 'cart-remove', cart_action: 'remove' %}
+    {% render 'dismiss-link',
+      url: item.url_to_remove,
+      label: remove_label,
+      class: 'cart-remove',
+      cart_action: 'remove'
+    %}
     <div class="cart-line-price">
       <span class="visually-hidden">{{ 'cart.line_total' | t }}</span>
       {% if item.original_line_price != item.final_line_price %}

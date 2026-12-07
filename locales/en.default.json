@@ -130,6 +130,8 @@
     "account": "Account"
   },
   "home": {
+    "enter": "Enter MAFV",
+    "hero_alt": "Raw Gang",
     "title": "MAFV",
     "description": "Sandbox mode",
     "shop": "Go to collections"
